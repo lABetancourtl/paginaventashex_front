@@ -15,12 +15,12 @@ function KpiCard({ title, icon: Icon, value, trend = null, period }: KpiCardProp
   const isUp = trend !== null && trend >= 0
 
   return (
-    <section className="flex flex-col rounded-2xl border border-admin-line bg-white shadow-[0_1px_2px_rgb(16_24_40/0.04)]">
+    <section className="flex flex-col rounded-2xl border border-admin-line bg-admin-surface shadow-[0_1px_2px_rgb(16_24_40/0.04)]">
       <div className="flex items-center justify-between gap-3 border-b border-admin-line px-5 py-3.5">
-        <h2 className="text-sm font-medium text-ink">{title}</h2>
+        <h2 className="text-sm font-medium text-admin-text">{title}</h2>
         <span
           aria-hidden="true"
-          className="flex size-8 items-center justify-center rounded-lg bg-admin-bg text-ink-muted"
+          className="flex size-8 items-center justify-center rounded-lg bg-admin-bg text-admin-muted"
         >
           <Icon size={16} strokeWidth={1.75} />
         </span>
@@ -28,7 +28,7 @@ function KpiCard({ title, icon: Icon, value, trend = null, period }: KpiCardProp
 
       <div className="flex flex-1 flex-col gap-3 px-5 pb-5 pt-4">
         {period && (
-          <span className="inline-flex w-fit items-center gap-1.5 rounded-md border border-admin-line bg-admin-bg px-2 py-1 text-[11px] font-medium text-ink-muted">
+          <span className="inline-flex w-fit items-center gap-1.5 rounded-md border border-admin-line bg-admin-bg px-2 py-1 text-[11px] font-medium text-admin-muted">
             <Calendar size={12} strokeWidth={1.75} aria-hidden="true" />
             {period}
           </span>
@@ -36,10 +36,10 @@ function KpiCard({ title, icon: Icon, value, trend = null, period }: KpiCardProp
 
         <div className="mt-auto flex items-end justify-between gap-3">
           {hasValue ? (
-            <p className="text-[26px] font-semibold leading-none tracking-tight tabular-nums text-ink">{value}</p>
+            <p className="text-[26px] font-semibold leading-none tracking-tight tabular-nums text-admin-text">{value}</p>
           ) : (
             <p className="flex items-center gap-2" aria-label="Sin datos todavía">
-              <span aria-hidden="true" className="text-[26px] font-semibold leading-none text-ink-muted/40">
+              <span aria-hidden="true" className="text-[26px] font-semibold leading-none text-admin-muted/40">
                 —
               </span>
               <span aria-hidden="true" className="h-2.5 w-20 rounded-full bg-admin-bg" />
@@ -49,7 +49,7 @@ function KpiCard({ title, icon: Icon, value, trend = null, period }: KpiCardProp
           {trend !== null ? (
             <span
               className={`inline-flex items-center gap-0.5 rounded-md border px-1.5 py-0.5 text-[11px] font-semibold tabular-nums ${
-                isUp ? 'border-green-200 bg-green-50 text-green-700' : 'border-red-200 bg-red-50 text-red-700'
+                isUp ? 'border-admin-green-line bg-admin-green-soft text-admin-green-ink' : 'border-admin-danger-line bg-admin-danger-soft text-admin-danger'
               }`}
             >
               {isUp ? (
@@ -60,7 +60,7 @@ function KpiCard({ title, icon: Icon, value, trend = null, period }: KpiCardProp
               {Math.abs(trend).toFixed(2)}%
             </span>
           ) : (
-            <span className="rounded-md border border-dashed border-admin-line px-1.5 py-0.5 text-[11px] font-medium text-ink-muted/70">
+            <span className="rounded-md border border-dashed border-admin-line px-1.5 py-0.5 text-[11px] font-medium text-admin-muted/70">
               —&nbsp;%
             </span>
           )}

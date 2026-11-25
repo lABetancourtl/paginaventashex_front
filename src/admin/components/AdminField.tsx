@@ -14,20 +14,20 @@ interface AdminFieldProps {
 // Campo de formulario del panel: etiqueta, control, ayuda y error
 function AdminField({ id, label, error, required = false, hint, aside, look = 'default', children }: AdminFieldProps) {
   const isNeutral = look === 'neutral'
-  const mutedClass = isNeutral ? 'text-[#8b8a84]' : 'text-ink-muted'
+  const mutedClass = isNeutral ? 'text-admin-gray-500' : 'text-admin-muted'
 
   return (
     <div>
       <div className="mb-1.5 flex items-baseline justify-between gap-2">
-        <label htmlFor={id} className={`text-[13px] font-medium ${isNeutral ? 'text-admin-ink' : 'text-ink'}`}>
+        <label htmlFor={id} className={`text-[13px] font-medium ${isNeutral ? 'text-admin-ink' : 'text-admin-text'}`}>
           {label}
           {required && (
-            <span aria-hidden="true" className="text-danger">
+            <span aria-hidden="true" className="text-admin-danger">
               {' '}*
             </span>
           )}
         </label>
-        {aside && <span className={`text-xs tabular-nums ${isNeutral ? 'text-[#9a9993]' : 'text-ink-muted'}`}>{aside}</span>}
+        {aside && <span className={`text-xs tabular-nums ${isNeutral ? 'text-admin-gray-400' : 'text-admin-muted'}`}>{aside}</span>}
       </div>
 
       {children}
@@ -39,7 +39,7 @@ function AdminField({ id, label, error, required = false, hint, aside, look = 'd
       )}
 
       {error && (
-        <p id={`${id}-error`} className="mt-1.5 text-xs font-medium text-danger">
+        <p id={`${id}-error`} className="mt-1.5 text-xs font-medium text-admin-danger">
           {error}
         </p>
       )}
@@ -56,7 +56,7 @@ interface AdminInputGroupProps {
 }
 
 export function AdminInputGroup({ prefix, suffix, look = 'default', children }: AdminInputGroupProps) {
-  const affixColor = look === 'neutral' ? 'text-[#8b8a84]' : 'text-ink-muted'
+  const affixColor = look === 'neutral' ? 'text-admin-gray-500' : 'text-admin-muted'
   return (
     <div className="relative flex items-stretch">
       {prefix && (

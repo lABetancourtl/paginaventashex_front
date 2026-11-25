@@ -27,14 +27,14 @@ function ChipGroup({ legend, required = false, error, hint, children }: ChipGrou
       <legend className="mb-1.5 text-[13px] font-medium text-admin-ink">
         {legend}
         {required && (
-          <span aria-hidden="true" className="text-danger">
+          <span aria-hidden="true" className="text-admin-danger">
             {' '}*
           </span>
         )}
       </legend>
       <div className="flex flex-wrap gap-1.5">{children}</div>
-      {hint && !error && <p className="mt-1.5 text-xs text-[#8b8a84]">{hint}</p>}
-      {error && <p className="mt-1.5 text-xs font-medium text-danger">{error}</p>}
+      {hint && !error && <p className="mt-1.5 text-xs text-admin-gray-500">{hint}</p>}
+      {error && <p className="mt-1.5 text-xs font-medium text-admin-danger">{error}</p>}
     </fieldset>
   )
 }
@@ -52,8 +52,8 @@ function Chip({ name, checked, disabled = false, onChange, children }: ChipProps
     <label
       className={`relative inline-flex h-10 min-w-[52px] cursor-pointer select-none items-center justify-center gap-2 rounded-[9px] border px-3 text-[13px] font-medium transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-admin-accent ${
         checked
-          ? 'border-admin-ink bg-admin-ink text-white'
-          : 'border-[#e2e1dc] bg-white text-[#3d3c38] hover:border-[#cbcac4]'
+          ? 'border-admin-ink bg-admin-ink text-admin-on-ink'
+          : 'border-admin-gray-200 bg-admin-surface text-admin-gray-700 hover:border-admin-gray-300'
       } ${disabled ? 'pointer-events-none opacity-50' : ''}`}
     >
       <input
@@ -142,7 +142,7 @@ function VariantForm({ state, rules, isSaving, serverError, onSubmit, onCancel }
                 <p className="text-sm font-medium">
                   {current.sizeName ?? 'Sin talla'} · {current.colorName ?? 'Sin color'}
                 </p>
-                <p className="text-xs text-[#6b6a65]">
+                <p className="text-xs text-admin-gray-600">
                   Con varias variantes, la talla y el color no se cambian: desactiva esta y crea otra.
                 </p>
               </div>
@@ -182,7 +182,7 @@ function VariantForm({ state, rules, isSaving, serverError, onSubmit, onCancel }
             {group !== '' && (
               <ChipGroup legend="Talla" required={sizeMode === 'required'} error={errors.size}>
                 {sizes.isPending ? (
-                  <p className="text-sm text-[#8b8a84]">Cargando tallas…</p>
+                  <p className="text-sm text-admin-gray-500">Cargando tallas…</p>
                 ) : sizes.data && sizes.data.length > 0 ? (
                   sizes.data.map((size) => (
                     <Chip
@@ -196,7 +196,7 @@ function VariantForm({ state, rules, isSaving, serverError, onSubmit, onCancel }
                     </Chip>
                   ))
                 ) : (
-                  <p className="text-sm text-[#8b8a84]">No hay tallas activas en este grupo.</p>
+                  <p className="text-sm text-admin-gray-500">No hay tallas activas en este grupo.</p>
                 )}
               </ChipGroup>
             )}
@@ -211,7 +211,7 @@ function VariantForm({ state, rules, isSaving, serverError, onSubmit, onCancel }
               </Chip>
             )}
             {colors.isPending ? (
-              <p className="text-sm text-[#8b8a84]">Cargando colores…</p>
+              <p className="text-sm text-admin-gray-500">Cargando colores…</p>
             ) : (
               colors.data?.map((color) => {
                 const checked = colorId === String(color.id)
@@ -273,7 +273,7 @@ function VariantForm({ state, rules, isSaving, serverError, onSubmit, onCancel }
         </div>
 
         {serverError && (
-          <p role="alert" className="rounded-[10px] border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-danger">
+          <p role="alert" className="rounded-[10px] border border-admin-danger-line bg-admin-danger-soft px-3 py-2.5 text-sm text-admin-danger">
             {serverError}
           </p>
         )}

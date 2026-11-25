@@ -65,7 +65,7 @@ function Highlight({ text, query }: { text: string; query: string }) {
   return (
     <>
       {text.slice(0, start)}
-      <mark className="rounded-sm bg-amber-100 px-px text-inherit">{text.slice(start, start + query.length)}</mark>
+      <mark className="rounded-sm bg-admin-warning-soft px-px text-inherit">{text.slice(start, start + query.length)}</mark>
       {text.slice(start + query.length)}
     </>
   )
@@ -75,28 +75,28 @@ function Highlight({ text, query }: { text: string; query: string }) {
 const gridCols =
   'md:grid md:grid-cols-[minmax(0,1fr)_minmax(0,180px)_104px_120px_72px_120px] md:items-center lg:grid-cols-[minmax(0,1fr)_minmax(0,200px)_110px_130px_72px_220px]'
 
-const colHeadClass = 'py-2.5 text-xs font-medium text-[#8b8a84] whitespace-nowrap'
+const colHeadClass = 'py-2.5 text-xs font-medium text-admin-gray-500 whitespace-nowrap'
 
 // Botón cuadrado de 32px (subir y bajar)
 const arrowButtonClass =
-  'inline-flex size-8 items-center justify-center rounded-lg text-[#3d3c38] transition-colors hover:bg-admin-hover disabled:cursor-not-allowed disabled:text-[#cfcec8] disabled:hover:bg-transparent'
+  'inline-flex size-8 items-center justify-center rounded-lg text-admin-gray-700 transition-colors hover:bg-admin-hover disabled:cursor-not-allowed disabled:text-admin-gray-300 disabled:hover:bg-transparent'
 
 // Pastillas de filtro (las mismas de la lista de productos)
 const statusFilters: { value: StatusFilter; label: string; dot?: string }[] = [
   { value: 'todas', label: 'Todas' },
-  { value: 'activas', label: 'Activas', dot: 'bg-[#2f9e5b]' },
-  { value: 'inactivas', label: 'Inactivas', dot: 'bg-[#a3a29c]' },
+  { value: 'activas', label: 'Activas', dot: 'bg-admin-green' },
+  { value: 'inactivas', label: 'Inactivas', dot: 'bg-admin-gray-400' },
 ]
 
 // ─── Tarjeta de resumen ─────────────────────────────────────
 function StatTile({ icon: Icon, label, value }: { icon: LucideIcon; label: string; value: ReactNode }) {
   return (
     <div className={`${adminPanelClass} flex items-center gap-3 px-[18px] py-4`}>
-      <span aria-hidden="true" className="flex size-9 items-center justify-center rounded-[10px] bg-admin-hover text-[#4a4945]">
+      <span aria-hidden="true" className="flex size-9 items-center justify-center rounded-[10px] bg-admin-hover text-admin-gray-700">
         <Icon size={18} strokeWidth={1.75} />
       </span>
       <div>
-        <p className="text-[13px] text-[#6b6a65]">{label}</p>
+        <p className="text-[13px] text-admin-gray-600">{label}</p>
         <p className="text-xl font-semibold tracking-tight tabular-nums leading-tight">{value}</p>
       </div>
     </div>
@@ -177,7 +177,7 @@ function CategoryRow({
       />
       <span
         className={`text-xs font-medium ${
-          !category.isActive ? 'text-[#8b8a84]' : hiddenByParent ? 'text-[#8a5a00]' : 'text-[#1f7a45]'
+          !category.isActive ? 'text-admin-gray-500' : hiddenByParent ? 'text-admin-warning-ink' : 'text-admin-green-ink'
         }`}
       >
         {statusText}
@@ -217,7 +217,7 @@ function CategoryRow({
       onClick={handleRowClick}
       onMouseDown={handleRowMouseDown}
       className={`group relative flex items-start gap-3 px-4 py-2.5 transition-colors md:gap-0 md:px-5 ${gridCols} ${
-        isChild ? 'bg-[#fcfcfb] hover:bg-[#f8f8f6]' : 'hover:bg-[#fbfbfa]'
+        isChild ? 'bg-admin-gray-50 hover:bg-admin-gray-50' : 'hover:bg-admin-gray-50'
       } ${canExpand ? 'cursor-pointer' : ''}`}
     >
       {/* Nombre: con flecha, carpeta o conector de árbol */}
@@ -225,9 +225,9 @@ function CategoryRow({
         {isChild ? (
           <span aria-hidden="true" className="relative ml-[59px] flex h-10 w-6 shrink-0">
             {/* Línea vertical y codo del árbol */}
-            <span className={`absolute left-0 top-[-10px] w-px bg-[#e7e6e2] ${isLastChild ? 'h-[30px]' : 'bottom-[-10px]'}`} />
-            <span className="absolute left-0 top-1/2 h-px w-4 bg-[#e7e6e2]" />
-            <span className="absolute left-4 top-1/2 size-1.5 -translate-y-1/2 rounded-full bg-[#cfcec8]" />
+            <span className={`absolute left-0 top-[-10px] w-px bg-admin-line ${isLastChild ? 'h-[30px]' : 'bottom-[-10px]'}`} />
+            <span className="absolute left-0 top-1/2 h-px w-4 bg-admin-line" />
+            <span className="absolute left-4 top-1/2 size-1.5 -translate-y-1/2 rounded-full bg-admin-gray-300" />
           </span>
         ) : (
           <>
@@ -237,7 +237,7 @@ function CategoryRow({
                 onClick={onToggleExpand}
                 aria-expanded={isExpanded}
                 aria-label={`${isExpanded ? 'Ocultar' : 'Mostrar'} subcategorías de ${category.name}`}
-                className="inline-flex size-7 shrink-0 items-center justify-center rounded-md text-[#6b6a65] transition-colors hover:bg-admin-active"
+                className="inline-flex size-7 shrink-0 items-center justify-center rounded-md text-admin-gray-600 transition-colors hover:bg-admin-active"
               >
                 <ChevronRight
                   size={16}
@@ -252,7 +252,7 @@ function CategoryRow({
             <span
               aria-hidden="true"
               className={`flex size-9 shrink-0 items-center justify-center rounded-[10px] ${
-                isVisible ? 'bg-admin-hover text-[#4a4945]' : 'bg-admin-bg text-[#a3a29c]'
+                isVisible ? 'bg-admin-hover text-admin-gray-700' : 'bg-admin-bg text-admin-gray-400'
               }`}
             >
               <FolderIcon size={18} strokeWidth={1.75} />
@@ -263,27 +263,27 @@ function CategoryRow({
         <div className="min-w-0">
           <p
             className={`break-words text-sm md:truncate ${isChild ? 'font-medium' : 'font-semibold'} ${
-              isVisible ? 'text-admin-ink' : 'text-[#8b8a84]'
+              isVisible ? 'text-admin-ink' : 'text-admin-gray-500'
             }`}
           >
             <Highlight text={category.name} query={query} />
           </p>
           {/* En celular, el slug y el estado van bajo el nombre */}
           <div className="mt-1 flex flex-wrap items-center gap-2 md:hidden">
-            <span className="break-all font-mono text-[11px] text-[#9a9993]">/{category.slug}</span>
+            <span className="break-all font-mono text-[11px] text-admin-gray-400">/{category.slug}</span>
             {status}
           </div>
           {hiddenByParent && (
-            <p className="mt-0.5 text-xs font-medium text-[#8a5a00]">Oculta porque su categoría principal está desactivada.</p>
+            <p className="mt-0.5 text-xs font-medium text-admin-warning-ink">Oculta porque su categoría principal está desactivada.</p>
           )}
         </div>
       </div>
 
       {/* Columnas de computador */}
       <div className="hidden min-w-0 pr-4 md:block">
-        <span className="block truncate font-mono text-xs text-[#6b6a65]">/{category.slug}</span>
+        <span className="block truncate font-mono text-xs text-admin-gray-600">/{category.slug}</span>
       </div>
-      <div className="hidden text-[13px] tabular-nums text-[#6b6a65] md:block">
+      <div className="hidden text-[13px] tabular-nums text-admin-gray-600 md:block">
         {isChild ? '—' : childCount}
       </div>
       <div className="hidden md:block">{status}</div>
@@ -321,7 +321,7 @@ function TreeSkeleton() {
           <div className="size-7 rounded-md bg-admin-active" />
           <div className="size-9 rounded-[10px] bg-admin-active" />
           <div className="h-3 w-40 rounded-md bg-admin-active" />
-          <div className="ml-auto h-[34px] w-[90px] rounded-lg bg-[#f3f2ee]" />
+          <div className="ml-auto h-[34px] w-[90px] rounded-lg bg-admin-gray-100" />
         </li>
       ))}
     </ul>
@@ -516,7 +516,7 @@ function AdminCategoriesPage() {
           />
 
           {isRoot && isExpanded && category.children.length > 0 && (
-            <ul className="border-t border-[#f6f5f2]">{renderRows(category.children, category)}</ul>
+            <ul className="border-t border-admin-gray-50">{renderRows(category.children, category)}</ul>
           )}
         </li>
       )
@@ -536,21 +536,21 @@ function AdminCategoriesPage() {
   } else if (error) {
     content = (
       <div role="alert" className="flex flex-col items-center gap-2 px-6 py-14 text-center">
-        <span className="flex size-11 items-center justify-center rounded-full bg-[#fdecea] text-[#b42318]">
+        <span className="flex size-11 items-center justify-center rounded-full bg-admin-danger-soft text-admin-danger">
           <CloudOff size={20} strokeWidth={1.75} aria-hidden="true" />
         </span>
         <p className="mt-1 text-[15px] font-semibold">No pudimos cargar las categorías</p>
-        <p className="max-w-[340px] text-sm text-[#6b6a65]">{error.message}</p>
+        <p className="max-w-[340px] text-sm text-admin-gray-600">{error.message}</p>
       </div>
     )
   } else if (tree.length === 0) {
     content = (
       <div className="flex flex-col items-center gap-2 px-6 pb-[68px] pt-16 text-center">
-        <span className="flex size-[52px] items-center justify-center rounded-[14px] bg-admin-hover text-[#4a4945]">
+        <span className="flex size-[52px] items-center justify-center rounded-[14px] bg-admin-hover text-admin-gray-700">
           <FolderTree size={24} strokeWidth={1.5} aria-hidden="true" />
         </span>
         <p className="mt-1.5 text-base font-semibold">Todavía no hay categorías</p>
-        <p className="max-w-[380px] text-sm text-[#6b6a65]">Crea la primera para organizar tu catálogo.</p>
+        <p className="max-w-[380px] text-sm text-admin-gray-600">Crea la primera para organizar tu catálogo.</p>
         <button type="button" onClick={() => openCreate(null)} className={`${adminSolidButtonClass} mt-2.5`}>
           <Plus size={14} strokeWidth={2} aria-hidden="true" />
           Nueva categoría
@@ -559,7 +559,7 @@ function AdminCategoriesPage() {
     )
   } else if (visibleTree.length === 0) {
     content = (
-      <p className="px-5 py-12 text-center text-sm text-[#6b6a65]">
+      <p className="px-5 py-12 text-center text-sm text-admin-gray-600">
         {normalizedQuery
           ? `Ninguna categoría coincide con “${query.trim()}”.`
           : statusFilter === 'inactivas'
@@ -582,7 +582,7 @@ function AdminCategoriesPage() {
           </span>
         </div>
         <ul>{renderRows(visibleTree, null)}</ul>
-        <p className="border-t border-admin-row-line px-5 py-3 text-[13px] text-[#8b8a84]">
+        <p className="border-t border-admin-row-line px-5 py-3 text-[13px] text-admin-gray-500">
           El orden de esta lista es el orden del menú en tu tienda.
         </p>
       </>
@@ -620,7 +620,7 @@ function AdminCategoriesPage() {
             value={
               <>
                 {activeCount}
-                <span className="text-sm font-normal text-[#8b8a84]"> de {rootCount + childCount}</span>
+                <span className="text-sm font-normal text-admin-gray-500"> de {rootCount + childCount}</span>
               </>
             }
           />
@@ -641,7 +641,7 @@ function AdminCategoriesPage() {
         <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-2.5">
           <label
             htmlFor="category-search"
-            className="flex h-[38px] min-w-0 flex-[1_1_260px] items-center gap-2 rounded-[9px] border border-[#e2e1dc] bg-white px-3 text-[#8b8a84] transition-colors focus-within:border-admin-accent focus-within:ring-4 focus-within:ring-admin-accent/10"
+            className="flex h-[38px] min-w-0 flex-[1_1_260px] items-center gap-2 rounded-[9px] border border-admin-gray-200 bg-admin-surface px-3 text-admin-gray-500 transition-colors focus-within:border-admin-accent focus-within:ring-4 focus-within:ring-admin-accent/10"
           >
             <Search size={16} strokeWidth={1.75} aria-hidden="true" className="shrink-0" />
             <span className="sr-only">Buscar categorías</span>
@@ -651,7 +651,7 @@ function AdminCategoriesPage() {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Buscar por nombre o slug"
-              className="min-w-0 flex-1 border-0 bg-transparent text-sm text-admin-ink placeholder:text-[#8b8a84] focus:outline-none"
+              className="min-w-0 flex-1 border-0 bg-transparent text-sm text-admin-ink placeholder:text-admin-gray-500 focus:outline-none"
             />
           </label>
 
@@ -668,13 +668,13 @@ function AdminCategoriesPage() {
                   onClick={() => setStatusFilter(value)}
                   className={`flex h-[38px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-[9px] border px-3 text-[13px] font-medium transition-colors ${
                     isActive
-                      ? 'border-admin-ink bg-admin-ink text-white'
-                      : 'border-[#e2e1dc] bg-white text-[#3d3c38] hover:border-[#cbcac4]'
+                      ? 'border-admin-ink bg-admin-ink text-admin-on-ink'
+                      : 'border-admin-gray-200 bg-admin-surface text-admin-gray-700 hover:border-admin-gray-300'
                   }`}
                 >
                   {dot && <span aria-hidden="true" className={`size-[7px] rounded-full ${dot}`} />}
                   {label}
-                  <span className={`tabular-nums ${isActive ? 'text-[#c9c8c2]' : 'text-[#9a9993]'}`}>{count}</span>
+                  <span className={`tabular-nums ${isActive ? 'text-admin-gray-300' : 'text-admin-gray-400'}`}>{count}</span>
                 </button>
               )
             })}

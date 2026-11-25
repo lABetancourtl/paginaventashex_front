@@ -57,6 +57,7 @@ function MainLayout() {
     // La altura del header incluye la franja de la barra de estado del teléfono (ver el header)
     <div className="flex min-h-screen flex-col pt-[calc(3.5rem+env(safe-area-inset-top))]">
       <header
+        data-site-header
         className={[
           'fixed inset-x-0 top-0 z-30 rounded-b-xl border-b border-white/10 text-white glass-dark',
           // Chrome en Android dibuja la página de borde a borde (viewport-fit=cover): al esconder

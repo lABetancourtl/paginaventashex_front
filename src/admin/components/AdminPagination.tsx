@@ -12,17 +12,17 @@ interface AdminPaginationProps {
 }
 
 const navButtonClass = [
-  'inline-flex h-[34px] items-center gap-1.5 rounded-lg border border-[#dcdbd6] bg-white px-3 text-[13px] font-medium text-admin-ink',
+  'inline-flex h-[34px] items-center gap-1.5 rounded-lg border border-admin-gray-200 bg-admin-surface px-3 text-[13px] font-medium text-admin-ink',
   'transition-colors hover:bg-admin-bg',
 ].join(' ')
 
 const disabledNavClass =
-  'inline-flex h-[34px] cursor-not-allowed items-center gap-1.5 rounded-lg border border-[#dcdbd6] bg-white px-3 text-[13px] font-medium opacity-40'
+  'inline-flex h-[34px] cursor-not-allowed items-center gap-1.5 rounded-lg border border-admin-gray-200 bg-admin-surface px-3 text-[13px] font-medium opacity-40'
 
 const pageClass = [
-  'flex size-[34px] items-center justify-center rounded-lg text-[13px] font-medium tabular-nums text-[#6b6a65] transition-colors',
+  'flex size-[34px] items-center justify-center rounded-lg text-[13px] font-medium tabular-nums text-admin-gray-600 transition-colors',
   'hover:bg-admin-hover hover:text-admin-ink',
-  'aria-[current=page]:bg-admin-ink aria-[current=page]:text-white',
+  'aria-[current=page]:bg-admin-ink aria-[current=page]:text-admin-on-ink',
 ].join(' ')
 
 // El backend no envía el tamaño de página: se deduce de los totales
@@ -49,7 +49,7 @@ function AdminPagination({
 
   return (
     <div className="flex flex-col gap-3 border-t border-admin-row-line px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5">
-      <p className="text-[13px] text-[#8b8a84]">
+      <p className="text-[13px] text-admin-gray-500">
         Mostrando{' '}
         <span className="font-medium tabular-nums text-admin-ink">
           {from}–{to}
@@ -86,7 +86,7 @@ function AdminPagination({
                   </Link>
                 </li>
               ) : (
-                <li key={item} aria-hidden="true" className="px-1 text-sm text-ink-muted">
+                <li key={item} aria-hidden="true" className="px-1 text-sm text-admin-muted">
                   …
                 </li>
               ),

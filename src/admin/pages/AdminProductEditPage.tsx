@@ -41,7 +41,7 @@ function BackLink() {
   return (
     <Link
       to="/admin/productos"
-      className="mb-1.5 hidden items-center gap-1.5 text-[13px] text-[#6b6a65] hover:text-admin-ink md:inline-flex"
+      className="mb-1.5 hidden items-center gap-1.5 text-[13px] text-admin-gray-600 hover:text-admin-ink md:inline-flex"
     >
       <ArrowLeft size={14} strokeWidth={1.75} aria-hidden="true" />
       Productos
@@ -67,13 +67,13 @@ function CenteredState({
     <section className={`${adminPanelClass} flex flex-col items-center gap-2 px-6 py-16 text-center`}>
       <span
         className={`flex size-11 items-center justify-center rounded-full ${
-          tone === 'danger' ? 'bg-[#fdecea] text-[#b42318]' : 'bg-admin-hover text-[#4a4945]'
+          tone === 'danger' ? 'bg-admin-danger-soft text-admin-danger' : 'bg-admin-hover text-admin-gray-700'
         }`}
       >
         {icon}
       </span>
       <p className="mt-1 text-[15px] font-semibold">{title}</p>
-      <p className="max-w-[340px] text-sm text-[#6b6a65]">{text}</p>
+      <p className="max-w-[340px] text-sm text-admin-gray-600">{text}</p>
       <div className="mt-2 flex gap-2">{children}</div>
     </section>
   )
@@ -86,16 +86,16 @@ function DetailSkeleton() {
         {[0, 1, 2].map((key) => (
           <div key={key} className={`${adminPanelClass} flex flex-col gap-3.5 p-5`}>
             <div className="h-3.5 w-[30%] rounded-md bg-admin-active" />
-            <div className="h-10 rounded-[9px] bg-[#f3f2ee]" />
-            <div className="h-[84px] rounded-[9px] bg-[#f3f2ee]" />
+            <div className="h-10 rounded-[9px] bg-admin-gray-100" />
+            <div className="h-[84px] rounded-[9px] bg-admin-gray-100" />
           </div>
         ))}
       </div>
       <div className={`${adminPanelClass} flex flex-1 flex-col gap-3 p-5`}>
         <div className="h-3.5 w-[40%] rounded-md bg-admin-active" />
-        <div className="h-3 w-[80%] rounded-md bg-[#f3f2ee]" />
-        <div className="h-3 w-[70%] rounded-md bg-[#f3f2ee]" />
-        <div className="h-3 w-[75%] rounded-md bg-[#f3f2ee]" />
+        <div className="h-3 w-[80%] rounded-md bg-admin-gray-100" />
+        <div className="h-3 w-[70%] rounded-md bg-admin-gray-100" />
+        <div className="h-3 w-[75%] rounded-md bg-admin-gray-100" />
       </div>
     </div>
   )
@@ -127,7 +127,7 @@ function VisibilityCard({
       <div className="flex items-center gap-3 py-4 pl-5 pr-4">
         <div className="min-w-0 flex-1">
           <h2 className="text-[15px] font-semibold">Visible en la tienda</h2>
-          <p className="text-[13px] text-[#6b6a65]">
+          <p className="text-[13px] text-admin-gray-600">
             {isSaving ? 'Guardando…' : isActive ? 'Los clientes pueden verlo.' : 'Solo tú puedes verlo.'}
           </p>
         </div>
@@ -144,10 +144,10 @@ function VisibilityCard({
 
       <div className="flex flex-col gap-2.5 border-t border-admin-row-line px-5 pb-4 pt-3.5">
         <div className="flex items-center gap-2">
-          <span className={`font-medium ${allDone ? 'text-[#1f7a45]' : 'text-[#8a5a00]'}`}>
+          <span className={`font-medium ${allDone ? 'text-admin-green-ink' : 'text-admin-warning-ink'}`}>
             {allDone ? 'Listo para vender' : 'Falta para vender'}
           </span>
-          <span className="ml-auto text-xs tabular-nums text-[#8b8a84]">
+          <span className="ml-auto text-xs tabular-nums text-admin-gray-500">
             {doneCount} de {checks.length}
           </span>
         </div>
@@ -160,7 +160,7 @@ function VisibilityCard({
           className="h-1 overflow-hidden rounded-sm bg-admin-active"
         >
           <div
-            className={`h-full transition-[width] duration-200 ${allDone ? 'bg-[#2f9e5b]' : 'bg-[#e3a008]'}`}
+            className={`h-full transition-[width] duration-200 ${allDone ? 'bg-admin-green' : 'bg-admin-amber'}`}
             style={{ width: `${(doneCount / checks.length) * 100}%` }}
           />
         </div>
@@ -171,12 +171,12 @@ function VisibilityCard({
               <span
                 aria-hidden="true"
                 className={`flex size-[18px] shrink-0 items-center justify-center rounded-full border-[1.5px] ${
-                  done ? 'border-[#2f9e5b] bg-[#2f9e5b] text-white' : 'border-[#cfcec8] bg-white'
+                  done ? 'border-admin-green bg-admin-green text-white' : 'border-admin-gray-300 bg-admin-surface'
                 }`}
               >
                 {done && <Check size={11} strokeWidth={3} />}
               </span>
-              <span className={`flex-1 text-[13px] ${done ? 'text-[#6b6a65]' : 'text-admin-ink'}`}>
+              <span className={`flex-1 text-[13px] ${done ? 'text-admin-gray-600' : 'text-admin-ink'}`}>
                 {label}
                 <span className="sr-only">{done ? ' (listo)' : ' (pendiente)'}</span>
               </span>
@@ -184,7 +184,7 @@ function VisibilityCard({
                 (fix.to ? (
                   <Link
                     to={fix.to}
-                    className="inline-flex h-7 items-center rounded-[7px] border border-[#dcdbd6] bg-white px-2.5 text-xs font-medium hover:bg-admin-bg"
+                    className="inline-flex h-7 items-center rounded-[7px] border border-admin-gray-200 bg-admin-surface px-2.5 text-xs font-medium hover:bg-admin-bg"
                   >
                     {fix.label}
                   </Link>
@@ -192,7 +192,7 @@ function VisibilityCard({
                   <button
                     type="button"
                     onClick={() => fix.section && scrollToSection(fix.section)}
-                    className="inline-flex h-7 items-center rounded-[7px] border border-[#dcdbd6] bg-white px-2.5 text-xs font-medium hover:bg-admin-bg"
+                    className="inline-flex h-7 items-center rounded-[7px] border border-admin-gray-200 bg-admin-surface px-2.5 text-xs font-medium hover:bg-admin-bg"
                   >
                     {fix.label}
                   </button>
@@ -314,10 +314,10 @@ function AdminProductEditPage() {
 
   // Estado que se lee en la cabecera
   const status = !item.isActive
-    ? { text: 'Oculto', dot: 'bg-[#b5b4ae]', ink: 'text-[#6b6a65]' }
+    ? { text: 'Oculto', dot: 'bg-admin-gray-400', ink: 'text-admin-gray-600' }
     : missing.length === 0
-      ? { text: 'Visible en la tienda', dot: 'bg-[#2f9e5b]', ink: 'text-[#1f7a45]' }
-      : { text: 'Visible, pero no se puede comprar', dot: 'bg-[#e3a008]', ink: 'text-[#8a5a00]' }
+      ? { text: 'Visible en la tienda', dot: 'bg-admin-green', ink: 'text-admin-green-ink' }
+      : { text: 'Visible, pero no se puede comprar', dot: 'bg-admin-amber', ink: 'text-admin-warning-ink' }
 
   // ─── Guardar: información y descuento salen del mismo formulario ─────
   const handleSubmit = async ({ form, discount }: ProductEditValues) => {
@@ -392,7 +392,7 @@ function AdminProductEditPage() {
           <h1 className="text-[22px] font-semibold leading-tight tracking-[-0.025em] text-pretty md:text-2xl">
             {item.name}
           </h1>
-          <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[13px] text-[#6b6a65]">
+          <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[13px] text-admin-gray-600">
             <span className={`inline-flex items-center gap-1.5 font-medium ${status.ink}`}>
               <span aria-hidden="true" className={`size-[7px] rounded-full ${status.dot}`} />
               {status.text}
@@ -435,7 +435,7 @@ function AdminProductEditPage() {
             type="button"
             onClick={() => setShowCreatedNotice(false)}
             aria-label="Cerrar aviso"
-            className="shrink-0 rounded-md p-1 text-[#8b8a84] hover:bg-admin-hover hover:text-admin-ink"
+            className="shrink-0 rounded-md p-1 text-admin-gray-500 hover:bg-admin-hover hover:text-admin-ink"
           >
             <X size={16} strokeWidth={1.75} aria-hidden="true" />
           </button>

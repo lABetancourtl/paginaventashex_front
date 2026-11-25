@@ -15,9 +15,9 @@ function AdminGate({ children }: AdminGateProps) {
   // ─── Sin sesión: el login, dentro del diseño del panel ────
   if (!session) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-admin-bg px-4 py-10">
-        <div className="w-full max-w-md rounded-2xl border border-admin-line bg-white p-6 shadow-sm md:p-10">
-          <p className="mb-6 text-center text-xs font-bold uppercase tracking-widest text-ink-muted">
+      <div className="admin-themed flex min-h-screen items-center justify-center bg-admin-bg px-4 py-10">
+        <div className="w-full max-w-md rounded-2xl border border-admin-line bg-admin-surface p-6 shadow-sm md:p-10">
+          <p className="mb-6 text-center text-xs font-bold uppercase tracking-widest text-admin-muted">
             Panel de administración
           </p>
           <LoginPanel />
@@ -29,11 +29,11 @@ function AdminGate({ children }: AdminGateProps) {
   // ─── Con sesión, pero sin permisos de administrador ───────
   if (session.rol !== 'Admin') {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-canvas px-4">
+      <div className="admin-themed flex min-h-screen items-center justify-center bg-admin-surface px-4 text-admin-text">
         <div className="w-full max-w-md text-center">
           <h1 className="text-lg font-extrabold uppercase tracking-wide">Acceso no permitido</h1>
-          <p className="mt-3 text-sm text-ink-muted">
-            La cuenta <strong className="break-all text-ink">{session.email}</strong> no tiene
+          <p className="mt-3 text-sm text-admin-muted">
+            La cuenta <strong className="break-all text-admin-text">{session.email}</strong> no tiene
             permisos de administrador.
           </p>
           <div className="mt-6 flex flex-col gap-3">

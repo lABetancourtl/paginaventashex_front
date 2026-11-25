@@ -76,7 +76,7 @@ function DevicePreviewFrame({ width, title, children }: DevicePreviewFrameProps)
         ref={iframeRef}
         title={title}
         style={{ width, height }}
-        className="block max-w-full rounded-[16px] border-0 bg-canvas"
+        className="block max-w-full rounded-[16px] border-0 bg-admin-surface"
       />
       {mountNode && createPortal(children, mountNode)}
     </>

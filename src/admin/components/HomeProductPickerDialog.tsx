@@ -48,13 +48,13 @@ function HomeProductPickerDialog({ open, selectedIds, max, onAdd, onClose }: Hom
     )
   } else if (error) {
     content = (
-      <p role="alert" className="py-8 text-center text-sm text-danger">
+      <p role="alert" className="py-8 text-center text-sm text-admin-danger">
         {error.message}
       </p>
     )
   } else if (data.items.length === 0) {
     content = (
-      <div className="flex flex-col items-center py-10 text-center text-sm text-[#6b6a65]">
+      <div className="flex flex-col items-center py-10 text-center text-sm text-admin-gray-600">
         <PackageSearch size={24} strokeWidth={1.5} aria-hidden="true" className="mb-2" />
         {search ? `Ningún producto coincide con “${search}”.` : 'Todavía no hay productos.'}
       </div>
@@ -75,20 +75,20 @@ function HomeProductPickerDialog({ open, selectedIds, max, onAdd, onClose }: Hom
                     className="size-full object-contain mix-blend-multiply"
                   />
                 ) : (
-                  <ImageOff size={16} strokeWidth={1.5} aria-hidden="true" className="text-[#a3a29c]" />
+                  <ImageOff size={16} strokeWidth={1.5} aria-hidden="true" className="text-admin-gray-400" />
                 )}
               </span>
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-medium text-admin-ink">{product.name}</p>
-                <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-[#8b8a84]">
+                <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-admin-gray-500">
                   <span className="tabular-nums">{formatCOP(product.finalPrice)}</span>
-                  {!product.isActive && <span className="font-medium text-[#6b6a65]">· Inactivo</span>}
-                  {product.inStock === false && <span className="font-medium text-[#b42318]">· Agotado</span>}
-                  {!product.catalogMainUrl && <span className="font-medium text-[#8a5a00]">· Sin imagen</span>}
+                  {!product.isActive && <span className="font-medium text-admin-gray-600">· Inactivo</span>}
+                  {product.inStock === false && <span className="font-medium text-admin-danger">· Agotado</span>}
+                  {!product.catalogMainUrl && <span className="font-medium text-admin-warning-ink">· Sin imagen</span>}
                 </div>
               </div>
               {isSelected ? (
-                <span className="inline-flex shrink-0 items-center gap-1 px-2 text-xs font-medium text-[#1f7a45]">
+                <span className="inline-flex shrink-0 items-center gap-1 px-2 text-xs font-medium text-admin-green-ink">
                   <Check size={14} strokeWidth={2} aria-hidden="true" />
                   En el estante
                 </span>
@@ -130,7 +130,7 @@ function HomeProductPickerDialog({ open, selectedIds, max, onAdd, onClose }: Hom
             size={16}
             strokeWidth={1.75}
             aria-hidden="true"
-            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#8b8a84]"
+            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-admin-gray-500"
           />
           <input
             id={searchId}

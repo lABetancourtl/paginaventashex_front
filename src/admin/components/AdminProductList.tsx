@@ -12,7 +12,7 @@ const LOW_STOCK = 5
 const gridCols = 'md:grid-cols-[minmax(0,1fr)_160px_112px_96px_56px_72px] lg:grid-cols-[minmax(0,1fr)_200px_120px_112px_64px_80px]'
 
 const editButtonClass =
-  'inline-flex items-center justify-center rounded-lg border border-[#dcdbd6] bg-white font-medium text-admin-ink transition-colors hover:border-[#cbcac4] hover:bg-admin-bg'
+  'inline-flex items-center justify-center rounded-lg border border-admin-gray-200 bg-admin-surface font-medium text-admin-ink transition-colors hover:border-admin-gray-300 hover:bg-admin-bg'
 
 // ─── Piezas compartidas por la tabla y las tarjetas ─────────
 function ProductThumb({ product, size = 'md' }: { product: Product; size?: 'md' | 'lg' }) {
@@ -22,7 +22,7 @@ function ProductThumb({ product, size = 'md' }: { product: Product; size?: 'md' 
     return (
       <span
         title="Sin imagen"
-        className={`flex ${box} shrink-0 items-center justify-center border-[1.5px] border-dashed border-[#d0cfc9] bg-white text-[#8b8a84]`}
+        className={`flex ${box} shrink-0 items-center justify-center border-[1.5px] border-dashed border-admin-gray-300 bg-admin-surface text-admin-gray-500`}
       >
         <ImageOff size={16} strokeWidth={1.5} aria-hidden="true" />
         <span className="sr-only">Sin imagen</span>
@@ -52,12 +52,12 @@ function PriceText({ product, inline = false }: { product: Product; inline?: boo
     <>
       <span className="font-medium tabular-nums text-admin-ink">{formatCOP(product.finalPrice)}</span>
       {hasDiscount && (
-        <span className={`${inline ? 'ml-1.5 inline' : 'block'} text-[11px] tabular-nums text-[#8b8a84]`}>
+        <span className={`${inline ? 'ml-1.5 inline' : 'block'} text-[11px] tabular-nums text-admin-gray-500`}>
           <span className="line-through">
             <span className="sr-only">Antes </span>
             {formatCOP(product.price)}
           </span>{' '}
-          <span className="font-semibold text-[#1f7a45]">-{product.discountPercent}%</span>
+          <span className="font-semibold text-admin-green-ink">-{product.discountPercent}%</span>
         </span>
       )}
     </>
@@ -67,8 +67,8 @@ function PriceText({ product, inline = false }: { product: Product; inline?: boo
 // Unidades con su aviso: agotado o stock bajo
 function getStock(product: Product) {
   const stock = product.totalStock ?? 0
-  if (stock <= 0) return { stock, note: 'Agotado', ink: 'text-[#b42318]' }
-  if (stock <= LOW_STOCK) return { stock, note: 'Stock bajo', ink: 'text-[#8a5a00]' }
+  if (stock <= 0) return { stock, note: 'Agotado', ink: 'text-admin-danger' }
+  if (stock <= LOW_STOCK) return { stock, note: 'Stock bajo', ink: 'text-admin-warning-ink' }
   return { stock, note: '', ink: 'text-admin-ink' }
 }
 
@@ -89,7 +89,7 @@ function ActiveWithoutStock({ product }: { product: Product }) {
   if (!product.isActive || (product.totalStock ?? 0) > 0) return null
   const text = 'Se ve en la tienda pero no tiene unidades'
   return (
-    <span title={text} className="inline-flex shrink-0 text-[#e3a008]">
+    <span title={text} className="inline-flex shrink-0 text-admin-amber">
       <AlertTriangle size={14} strokeWidth={2} aria-hidden="true" />
       <span className="sr-only">{text}</span>
     </span>
@@ -118,9 +118,9 @@ export function AdminProductListSkeleton({ rows = 6 }: { rows?: number }) {
           <div className="size-10 shrink-0 rounded-lg bg-admin-active" />
           <div className="flex flex-1 flex-col gap-2">
             <div className="h-3 w-1/2 rounded-md bg-admin-active" />
-            <div className="h-2.5 w-[28%] rounded-md bg-[#f3f2ee]" />
+            <div className="h-2.5 w-[28%] rounded-md bg-admin-gray-100" />
           </div>
-          <div className="h-[30px] w-[90px] rounded-lg bg-[#f3f2ee]" />
+          <div className="h-[30px] w-[90px] rounded-lg bg-admin-gray-100" />
         </li>
       ))}
     </ul>
@@ -153,7 +153,7 @@ function AdminProductList({ products, getEditHref, isUpdating, onToggleStatus }:
         <div role="rowgroup">
           <div
             role="row"
-            className={`grid ${gridCols} items-center gap-4 px-5 py-2.5 text-xs font-medium text-[#8b8a84]`}
+            className={`grid ${gridCols} items-center gap-4 px-5 py-2.5 text-xs font-medium text-admin-gray-500`}
           >
             <span role="columnheader">Producto</span>
             <span role="columnheader">Categoría</span>
@@ -174,7 +174,7 @@ function AdminProductList({ products, getEditHref, isUpdating, onToggleStatus }:
                 key={product.id}
                 role="row"
                 onClick={(e) => handleRowClick(e, editTo)}
-                className={`group grid ${gridCols} cursor-pointer items-center gap-4 border-t border-admin-row-line px-5 py-2.5 transition-colors hover:bg-[#fbfbfa]`}
+                className={`group grid ${gridCols} cursor-pointer items-center gap-4 border-t border-admin-row-line px-5 py-2.5 transition-colors hover:bg-admin-gray-50`}
               >
                 <div role="cell" className="flex min-w-0 items-center gap-3">
                   <ProductThumb product={product} />
@@ -183,17 +183,17 @@ function AdminProductList({ products, getEditHref, isUpdating, onToggleStatus }:
                       <Link
                         to={editTo}
                         className={`truncate text-sm font-medium hover:underline ${
-                          product.isActive ? 'text-admin-ink' : 'text-[#8b8a84]'
+                          product.isActive ? 'text-admin-ink' : 'text-admin-gray-500'
                         }`}
                       >
                         {product.name}
                       </Link>
                       <ActiveWithoutStock product={product} />
                     </div>
-                    <p className="font-mono text-[11px] text-[#9a9993]">ID {product.id}</p>
+                    <p className="font-mono text-[11px] text-admin-gray-400">ID {product.id}</p>
                   </div>
                 </div>
-                <div role="cell" className="truncate text-[13px] text-[#6b6a65]">
+                <div role="cell" className="truncate text-[13px] text-admin-gray-600">
                   {product.categoryName}
                 </div>
                 <div role="cell" className="text-right text-sm">
@@ -232,13 +232,13 @@ function AdminProductList({ products, getEditHref, isUpdating, onToggleStatus }:
                   <div className="flex items-start gap-1.5">
                     <Link
                       to={editTo}
-                      className={`break-words text-sm font-medium ${product.isActive ? 'text-admin-ink' : 'text-[#8b8a84]'}`}
+                      className={`break-words text-sm font-medium ${product.isActive ? 'text-admin-ink' : 'text-admin-gray-500'}`}
                     >
                       {product.name}
                     </Link>
                     <ActiveWithoutStock product={product} />
                   </div>
-                  <div className="text-[13px] text-[#8b8a84]">
+                  <div className="text-[13px] text-admin-gray-500">
                     <PriceText product={product} inline /> · {product.categoryName}
                   </div>
                 </div>

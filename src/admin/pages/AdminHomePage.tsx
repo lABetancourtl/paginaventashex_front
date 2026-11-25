@@ -59,13 +59,13 @@ function EmptyChart() {
           <div key={index} className="w-full max-w-14 rounded-t-lg bg-admin-bg" style={{ height: `${height}%` }} />
         ))}
       </div>
-      <div aria-hidden="true" className="absolute inset-x-6 bottom-0 flex justify-around text-[11px] text-ink-muted">
+      <div aria-hidden="true" className="absolute inset-x-6 bottom-0 flex justify-around text-[11px] text-admin-muted">
         {['Semana 1', 'Semana 2', 'Semana 3', 'Semana 4'].map((week) => (
           <span key={week}>{week}</span>
         ))}
       </div>
-      <p className="absolute inset-0 flex items-center justify-center text-sm text-ink-muted">
-        <span className="rounded-full border border-admin-line bg-white px-3 py-1 shadow-sm">
+      <p className="absolute inset-0 flex items-center justify-center text-sm text-admin-muted">
+        <span className="rounded-full border border-admin-line bg-admin-surface px-3 py-1 shadow-sm">
           Aún no hay datos de ventas
         </span>
       </p>
@@ -101,9 +101,9 @@ function AdminHomePage() {
           <ul className="space-y-2.5">
             {reportRows.map((row) => (
               <li key={row} className="rounded-xl border border-admin-line px-4 py-3">
-                <p className="text-[13px] text-ink-muted">{row}</p>
+                <p className="text-[13px] text-admin-muted">{row}</p>
                 <div className="mt-1 flex items-center justify-between">
-                  <span className="text-lg font-semibold text-ink-muted/40">—</span>
+                  <span className="text-lg font-semibold text-admin-muted/40">—</span>
                   <span aria-hidden="true" className="h-2 w-12 rounded-full bg-admin-bg" />
                 </div>
               </li>
@@ -134,7 +134,7 @@ function AdminHomePage() {
               </thead>
               <tbody>
                 <tr>
-                  <td colSpan={6} className="px-4 py-12 text-center text-sm text-ink-muted">
+                  <td colSpan={6} className="px-4 py-12 text-center text-sm text-admin-muted">
                     Aquí verás los últimos pedidos de la tienda.
                   </td>
                 </tr>

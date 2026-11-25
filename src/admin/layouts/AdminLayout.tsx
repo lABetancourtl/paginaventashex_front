@@ -7,6 +7,7 @@ import AdminTopBar from '../components/AdminTopBar'
 import AdminToaster from '../toast/AdminToaster'
 import PageLoader from '../../layouts/PageLoader'
 import type { RouteHandle } from '../../routes/routeHandle'
+import { AdminThemeContext, useAdminThemeState, useApplyAdminTheme } from '../theme/adminTheme'
 
 const COLLAPSED_KEY = 'admin-sidebar-collapsed'
 
@@ -36,11 +37,15 @@ function AdminLayout() {
     })
   }
 
+  // Modo claro u oscuro del panel
+  const themeState = useAdminThemeState()
+  useApplyAdminTheme(themeState.theme)
+
   // Ancho del menú lateral; lo usan también las barras fijas de las páginas
   const layoutStyle = { '--admin-sidebar-w': collapsed ? '64px' : '232px' } as CSSProperties
 
   return (
-    <>
+    <AdminThemeContext value={themeState}>
       {/* Fuera de AdminGate: también debe ocultarse en "Verificando acceso" o "Sin permiso" */}
       <PageLoader />
       <AdminGate>
@@ -53,7 +58,7 @@ function AdminLayout() {
               <main>
                 <div className={isFullBleed ? 'w-full' : 'mx-auto w-full max-w-[2000px] px-4 py-6 md:px-6 md:py-8 xl:px-8'}>
                   {/* Cada página del panel también se carga de forma diferida */}
-                  <Suspense fallback={<p className="text-sm text-ink-muted">Cargando...</p>}>
+                  <Suspense fallback={<p className="text-sm text-admin-muted">Cargando...</p>}>
                     <Outlet />
                   </Suspense>
                 </div>
@@ -63,7 +68,7 @@ function AdminLayout() {
         </AdminToaster>
         <ScrollRestoration />
       </AdminGate>
-    </>
+    </AdminThemeContext>
   )
 }
 

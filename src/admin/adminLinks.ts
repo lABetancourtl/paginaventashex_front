@@ -1,4 +1,4 @@
-import { FolderTree, LayoutDashboard, LayoutTemplate, Package, Receipt } from 'lucide-react'
+import { ChartNoAxesCombined, FolderTree, LayoutDashboard, LayoutTemplate, Package, Receipt } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 
 export interface AdminLink {
@@ -40,5 +40,11 @@ export const adminLinks: AdminLink[] = [
     label: 'Pedidos',
     description: 'Revisa los pedidos y cambia su estado.',
     icon: Receipt,
+  },
+  {
+    to: '/admin/estadisticas',
+    label: 'Estadísticas',
+    description: 'Visitas, horarios y productos y categorías más vistos.',
+    icon: ChartNoAxesCombined,
   },
 ]

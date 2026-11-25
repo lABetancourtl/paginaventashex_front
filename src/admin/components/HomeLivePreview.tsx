@@ -6,7 +6,10 @@ import type { AdminCategoryNode } from '../../features/catalog/types'
 import type { HomeItemAdmin, HomeSectionAdmin } from '../../features/home/types'
 import { isCategoryUsable, sectionDisplayName } from '../homeSections'
 import type { ShelfProduct } from '../homeSections'
-import { stripedTileClass } from '../adminStyles'
+
+// La vista previa es la tienda: usa sus colores (siempre claros), no los del panel
+const previewStripedClass =
+  'bg-[repeating-linear-gradient(135deg,var(--color-line)_0_5px,var(--color-canvas)_5px_10px)]'
 
 // Contenido de cada bloque: undefined mientras carga
 export interface PreviewContent {
@@ -17,7 +20,7 @@ export interface PreviewContent {
 function EmptyBlock({ text }: { text: string }) {
   return (
     <div className="px-4 md:px-10">
-      <p className={`rounded-md px-4 py-10 text-center font-mono text-xs text-ink-muted ${stripedTileClass}`}>{text}</p>
+      <p className={`rounded-md px-4 py-10 text-center font-mono text-xs text-ink-muted ${previewStripedClass}`}>{text}</p>
     </div>
   )
 }
@@ -33,7 +36,7 @@ function BlockContent({
 }) {
   if (section.type === 'Banner') {
     const items = content.items.get(section.id)
-    if (!items) return <div className="mx-4 h-40 animate-pulse rounded-md bg-admin-bg md:mx-10" />
+    if (!items) return <div className="mx-4 h-40 animate-pulse rounded-md bg-surface-soft md:mx-10" />
     if (items.length === 0) return <EmptyBlock text="Banner sin imágenes ni videos" />
     return (
       <HomeBanner
@@ -52,7 +55,7 @@ function BlockContent({
   }
 
   const products = content.products.get(section.id)
-  if (!products) return <div className="mx-4 h-56 animate-pulse rounded-md bg-admin-bg md:mx-10" />
+  if (!products) return <div className="mx-4 h-56 animate-pulse rounded-md bg-surface-soft md:mx-10" />
   const visible = products.filter((product) => product.isVisible !== false)
   if (visible.length === 0) return <EmptyBlock text={`${sectionDisplayName(section)} · sin productos visibles`} />
   return (
@@ -97,7 +100,7 @@ function HomeLivePreview({ sections, selectedId, content, tree, onSelect }: Home
   return (
     <div className="w-full">
       <div className="bg-canvas font-sans text-ink">
-        <div className="flex h-11 items-center justify-center border-b border-admin-line text-[13px] font-bold uppercase tracking-[0.2em]">
+        <div className="flex h-11 items-center justify-center border-b border-line text-[13px] font-bold uppercase tracking-[0.2em]">
           {SITE_NAME}
         </div>
 
@@ -127,7 +130,7 @@ function HomeLivePreview({ sections, selectedId, content, tree, onSelect }: Home
                   </span>
                 )}
                 {notShown && (
-                  <span className="absolute right-2 top-2 z-10 rounded border border-admin-line bg-white px-2 py-0.5 text-[11px] font-semibold text-ink">
+                  <span className="absolute right-2 top-2 z-10 rounded border border-admin-line bg-admin-surface px-2 py-0.5 text-[11px] font-semibold text-admin-text">
                     {notShown}
                   </span>
                 )}

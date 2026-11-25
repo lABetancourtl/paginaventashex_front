@@ -59,7 +59,7 @@ function TileButton({ label, onClick, disabled = false, hidden = false, danger =
       aria-label={label}
       title={label}
       className={`inline-flex size-8 items-center justify-center rounded-[7px] transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
-        danger ? 'text-[#8b8a84] hover:bg-[#fdecea] hover:text-[#b42318]' : 'text-[#6b6a65] hover:bg-admin-hover hover:text-admin-ink'
+        danger ? 'text-admin-gray-500 hover:bg-admin-danger-soft hover:text-admin-danger' : 'text-admin-gray-600 hover:bg-admin-hover hover:text-admin-ink'
       } ${hidden ? 'invisible' : ''}`}
     >
       {children}
@@ -184,7 +184,7 @@ function ProductMediaManager({ productId, media }: ProductMediaManagerProps) {
         <div className="flex flex-wrap items-center gap-x-2.5 gap-y-2 px-5 pb-3.5 pt-4">
           <div className="min-w-0 flex-[1_1_200px]">
             <h2 className="text-[15px] font-semibold">Imágenes</h2>
-            <p className="mt-0.5 text-[13px] text-[#6b6a65]">
+            <p className="mt-0.5 text-[13px] text-admin-gray-600">
               La 1ª es la principal del catálogo; la 2ª aparece al pasar el mouse.
             </p>
           </div>
@@ -197,7 +197,7 @@ function ProductMediaManager({ productId, media }: ProductMediaManagerProps) {
           <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             {images.map((item, index) => (
               <li key={item.id} className="flex flex-col gap-1.5">
-                <div className="relative aspect-[4/5] overflow-hidden rounded-[10px] border border-[#ecebe6] bg-admin-bg">
+                <div className="relative aspect-[4/5] overflow-hidden rounded-[10px] border border-admin-gray-100 bg-admin-bg">
                   <img
                     src={cloudinaryUrl(item.url, 400)}
                     alt={`Imagen ${index + 1}`}
@@ -207,7 +207,7 @@ function ProductMediaManager({ productId, media }: ProductMediaManagerProps) {
                   {index < 2 && (
                     <span
                       className={`absolute left-2 top-2 rounded-[5px] px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.04em] ${
-                        index === 0 ? 'bg-admin-ink text-white' : 'bg-white text-[#4a4945] ring-1 ring-admin-line'
+                        index === 0 ? 'bg-admin-ink text-admin-on-ink' : 'bg-admin-surface text-admin-gray-700 ring-1 ring-admin-line'
                       }`}
                     >
                       {index === 0 ? 'Principal' : 'Hover'}
@@ -267,12 +267,12 @@ function ProductMediaManager({ productId, media }: ProductMediaManagerProps) {
                   className={`flex aspect-[4/5] cursor-pointer flex-col items-center justify-center gap-1.5 rounded-[10px] border-[1.5px] border-dashed p-3 text-center transition-colors ${
                     isDragging
                       ? 'border-admin-accent bg-admin-accent/5 text-admin-accent'
-                      : 'border-[#d0cfc9] bg-white text-[#4a4945] hover:border-admin-accent hover:text-admin-accent'
+                      : 'border-admin-gray-300 bg-admin-surface text-admin-gray-700 hover:border-admin-accent hover:text-admin-accent'
                   } ${isBusy ? 'pointer-events-none opacity-50' : ''}`}
                 >
                   <ImagePlus size={22} strokeWidth={1.5} aria-hidden="true" />
                   <span className="text-[13px] font-medium">Subir imágenes</span>
-                  <span className="text-[11px] text-[#8b8a84]">
+                  <span className="text-[11px] text-admin-gray-500">
                     JPG, PNG o WebP · {MAX_IMAGE_MB} MB
                   </span>
                 </label>
@@ -292,7 +292,7 @@ function ProductMediaManager({ productId, media }: ProductMediaManagerProps) {
           {/* Progreso de la subida */}
           {progress && (
             <div role="status" className="space-y-1.5">
-              <p className="text-xs text-[#6b6a65]">
+              <p className="text-xs text-admin-gray-600">
                 Subiendo {progress.current} de {progress.total}: {progress.fileName} ({progress.percent}%)
               </p>
               <div
@@ -313,7 +313,7 @@ function ProductMediaManager({ productId, media }: ProductMediaManagerProps) {
 
           {/* Problemas con los archivos o con la subida */}
           {problems.length > 0 && (
-            <ul role="alert" className="space-y-1 rounded-[10px] border border-red-200 bg-red-50 px-3 py-2 text-xs text-danger">
+            <ul role="alert" className="space-y-1 rounded-[10px] border border-admin-danger-line bg-admin-danger-soft px-3 py-2 text-xs text-admin-danger">
               {problems.map((problem) => (
                 <li key={problem}>{problem}</li>
               ))}
@@ -321,7 +321,7 @@ function ProductMediaManager({ productId, media }: ProductMediaManagerProps) {
           )}
 
           {reorder.error && (
-            <p role="alert" className="text-xs text-danger">
+            <p role="alert" className="text-xs text-admin-danger">
               No se pudo cambiar el orden: {reorder.error.message}
             </p>
           )}
@@ -332,7 +332,7 @@ function ProductMediaManager({ productId, media }: ProductMediaManagerProps) {
         <div className="flex flex-wrap items-center gap-x-2.5 gap-y-2 px-5 pb-3.5 pt-4">
           <div className="min-w-0 flex-[1_1_200px]">
             <h2 className="text-[15px] font-semibold">Video</h2>
-            <p className="mt-0.5 text-[13px] text-[#6b6a65]">
+            <p className="mt-0.5 text-[13px] text-admin-gray-600">
               Opcional. Se muestra después de las imágenes en la ficha del producto.
             </p>
           </div>
@@ -348,10 +348,10 @@ function ProductMediaManager({ productId, media }: ProductMediaManagerProps) {
                 muted
                 playsInline
                 preload="metadata"
-                className="aspect-[4/5] w-[140px] shrink-0 rounded-[10px] border border-[#ecebe6] bg-admin-ink object-cover md:w-[160px]"
+                className="aspect-[4/5] w-[140px] shrink-0 rounded-[10px] border border-admin-gray-100 bg-admin-ink object-cover md:w-[160px]"
               />
               <div className="flex min-w-0 flex-[1_1_200px] flex-col gap-1">
-                <span className="truncate font-mono text-xs text-[#4a4945]">{video.url.split('/').pop()}</span>
+                <span className="truncate font-mono text-xs text-admin-gray-700">{video.url.split('/').pop()}</span>
                 <div className="flex flex-wrap gap-1.5">
                   <button
                     type="button"
@@ -360,7 +360,7 @@ function ProductMediaManager({ productId, media }: ProductMediaManagerProps) {
                       setToDelete(video)
                     }}
                     disabled={isBusy}
-                    className={`${adminGhostButtonClass} text-[#b42318]! hover:bg-[#fdecea]!`}
+                    className={`${adminGhostButtonClass} text-admin-danger! hover:bg-admin-danger-soft!`}
                   >
                     Eliminar
                   </button>
@@ -371,13 +371,13 @@ function ProductMediaManager({ productId, media }: ProductMediaManagerProps) {
             <>
               <label
                 htmlFor={videoInputId}
-                className={`flex min-h-[120px] w-full cursor-pointer flex-col items-center justify-center gap-1.5 rounded-[10px] border-[1.5px] border-dashed border-[#d0cfc9] bg-white p-4 text-center text-[#4a4945] transition-colors hover:border-admin-accent hover:text-admin-accent ${
+                className={`flex min-h-[120px] w-full cursor-pointer flex-col items-center justify-center gap-1.5 rounded-[10px] border-[1.5px] border-dashed border-admin-gray-300 bg-admin-surface p-4 text-center text-admin-gray-700 transition-colors hover:border-admin-accent hover:text-admin-accent ${
                   isBusy ? 'pointer-events-none opacity-50' : ''
                 }`}
               >
                 <Video size={22} strokeWidth={1.5} aria-hidden="true" />
                 <span className="text-[13px] font-medium">Subir video</span>
-                <span className="text-[11px] text-[#8b8a84]">MP4, WebM o MOV · máx. {MAX_VIDEO_MB} MB</span>
+                <span className="text-[11px] text-admin-gray-500">MP4, WebM o MOV · máx. {MAX_VIDEO_MB} MB</span>
               </label>
               <input
                 id={videoInputId}

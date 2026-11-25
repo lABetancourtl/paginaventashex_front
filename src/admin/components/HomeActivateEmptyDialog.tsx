@@ -35,12 +35,12 @@ function HomeActivateEmptyDialog({
       look="neutral"
     >
       <AdminDialogBody>
-        <p className="text-sm text-[#6b6a65]">
+        <p className="text-sm text-admin-gray-600">
           {isBanner ? 'No tiene imágenes ni videos' : 'No tiene productos'}, así que la tienda no lo mostrará hasta
           que agregues contenido. ¿Activarlo de todas formas?
         </p>
         {error && (
-          <p role="alert" className="rounded-[10px] border border-red-200 bg-red-50 px-3 py-2 text-sm text-danger">
+          <p role="alert" className="rounded-[10px] border border-admin-danger-line bg-admin-danger-soft px-3 py-2 text-sm text-admin-danger">
             {error}
           </p>
         )}

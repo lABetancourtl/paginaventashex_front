@@ -36,7 +36,7 @@ const primaryButtonClass =
   'inline-flex h-[38px] items-center justify-center gap-2 whitespace-nowrap rounded-[9px] bg-admin-accent pl-3.5 pr-4 text-sm font-medium text-white transition-colors hover:bg-admin-accent-hover'
 
 const outlineButtonClass =
-  'inline-flex h-[34px] items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-[#dcdbd6] bg-white px-3.5 text-[13px] font-medium text-admin-ink transition-colors hover:bg-admin-bg'
+  'inline-flex h-[34px] items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-admin-gray-200 bg-admin-surface px-3.5 text-[13px] font-medium text-admin-ink transition-colors hover:bg-admin-bg'
 
 function AdminProductsPage() {
   const [searchParams, setSearchParams] = useSearchParams()
@@ -152,11 +152,11 @@ function AdminProductsPage() {
   } else if (products.error) {
     content = (
       <div role="alert" className="flex flex-col items-center gap-2 px-6 pb-[60px] pt-14 text-center">
-        <span className="flex size-11 items-center justify-center rounded-full bg-[#fdecea] text-[#b42318]">
+        <span className="flex size-11 items-center justify-center rounded-full bg-admin-danger-soft text-admin-danger">
           <CloudOff size={20} strokeWidth={1.75} aria-hidden="true" />
         </span>
         <p className="mt-1 text-[15px] font-semibold">No pudimos cargar los productos</p>
-        <p className="max-w-[340px] text-sm text-[#6b6a65]">{products.error.message}</p>
+        <p className="max-w-[340px] text-sm text-admin-gray-600">{products.error.message}</p>
         <button type="button" onClick={() => products.refetch()} className={`${outlineButtonClass} mt-2`}>
           <RotateCw size={14} strokeWidth={1.75} aria-hidden="true" />
           Reintentar
@@ -167,18 +167,18 @@ function AdminProductsPage() {
     content = hasFilters ? (
       <div className="flex flex-col items-center gap-2 px-6 py-12 text-center">
         <p className="text-[15px] font-semibold">Ningún producto coincide</p>
-        <p className="text-sm text-[#6b6a65]">Prueba con otra palabra o quita los filtros.</p>
+        <p className="text-sm text-admin-gray-600">Prueba con otra palabra o quita los filtros.</p>
         <button type="button" onClick={clearFilters} className={`${outlineButtonClass} mt-1.5`}>
           Limpiar filtros
         </button>
       </div>
     ) : (
       <div className="flex flex-col items-center gap-2 px-6 pb-[68px] pt-16 text-center">
-        <span className="flex size-[52px] items-center justify-center rounded-[14px] bg-admin-hover text-[#4a4945]">
+        <span className="flex size-[52px] items-center justify-center rounded-[14px] bg-admin-hover text-admin-gray-700">
           <Package size={24} strokeWidth={1.5} aria-hidden="true" />
         </span>
         <p className="mt-1.5 text-base font-semibold">Todavía no hay productos</p>
-        <p className="max-w-[380px] text-sm text-[#6b6a65]">Crea el primero para empezar a vender.</p>
+        <p className="max-w-[380px] text-sm text-admin-gray-600">Crea el primero para empezar a vender.</p>
         <Link to="/admin/productos/nuevo" className={`${primaryButtonClass} mt-2.5`}>
           <Plus size={14} strokeWidth={2} aria-hidden="true" />
           Nuevo producto
@@ -244,7 +244,7 @@ function AdminProductsPage() {
           onStatusChange={(value) => updateParams({ estado: value === 'todos' ? null : value })}
         />
 
-        <section className="overflow-hidden rounded-[14px] border border-admin-line bg-white">{content}</section>
+        <section className="overflow-hidden rounded-[14px] border border-admin-line bg-admin-surface">{content}</section>
       </div>
 
       <AdminConfirmDialog

@@ -30,7 +30,7 @@ function ProductInsightsCard({ productId }: { productId: number }) {
     <section className={adminPanelClass}>
       <div className="flex flex-wrap items-center gap-2 px-5 pt-4">
         <h2 className="text-[15px] font-semibold">Últimos {days} días</h2>
-        <span className="rounded border border-dashed border-[#cfcec8] px-1.5 py-px text-[10px] font-medium text-[#8b8a84]">
+        <span className="rounded border border-dashed border-admin-gray-300 px-1.5 py-px text-[10px] font-medium text-admin-gray-500">
           Propuesta
         </span>
       </div>
@@ -47,7 +47,7 @@ function ProductInsightsCard({ productId }: { productId: number }) {
                 aria-checked={isActive}
                 onClick={() => setDays(period)}
                 className={`h-[30px] rounded-[7px] px-3 text-[13px] font-medium tabular-nums transition-colors ${
-                  isActive ? 'bg-white text-admin-ink shadow-[0_1px_2px_rgb(0_0_0/0.08)]' : 'text-[#6b6a65] hover:text-admin-ink'
+                  isActive ? 'bg-admin-surface text-admin-ink shadow-[0_1px_2px_rgb(0_0_0/0.08)]' : 'text-admin-gray-600 hover:text-admin-ink'
                 }`}
               >
                 {period} días
@@ -60,13 +60,13 @@ function ProductInsightsCard({ productId }: { productId: number }) {
       <dl className="grid grid-cols-3 gap-3 px-5 pb-4 pt-3.5">
         {metrics.map(({ label, value }) => (
           <div key={label}>
-            <dt className="text-xs text-[#6b6a65]">{label}</dt>
+            <dt className="text-xs text-admin-gray-600">{label}</dt>
             <dd className="text-lg font-semibold tabular-nums">{value}</dd>
           </div>
         ))}
       </dl>
 
-      <p className="px-5 pb-4 text-xs text-[#8b8a84]">Datos de ejemplo. Se conectarán al backend.</p>
+      <p className="px-5 pb-4 text-xs text-admin-gray-500">Datos de ejemplo. Se conectarán al backend.</p>
     </section>
   )
 }

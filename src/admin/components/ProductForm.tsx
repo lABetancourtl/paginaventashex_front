@@ -23,8 +23,8 @@ function FormSection({ title, description, children }: { title: string; descript
   return (
     <div className="grid grid-cols-1 gap-4 py-6 first:pt-0 last:pb-0 @3xl:grid-cols-[220px_minmax(0,1fr)] @3xl:gap-8">
       <div>
-        <h3 className="text-sm font-semibold text-ink">{title}</h3>
-        <p className="mt-1 text-xs text-ink-muted">{description}</p>
+        <h3 className="text-sm font-semibold text-admin-text">{title}</h3>
+        <p className="mt-1 text-xs text-admin-muted">{description}</p>
       </div>
       <div className="grid grid-cols-1 gap-4 @xl:grid-cols-2">{children}</div>
     </div>
@@ -272,16 +272,16 @@ function ProductForm({
       <div className="-mx-5 -mb-5 mt-6 flex flex-col gap-3 rounded-b-2xl border-t border-admin-line bg-admin-bg/50 px-5 py-4 sm:flex-row sm:items-center sm:justify-end">
         <div className="text-sm sm:mr-auto">
           {serverError ? (
-            <p role="alert" className="text-danger">
+            <p role="alert" className="text-admin-danger">
               {serverError}
             </p>
           ) : savedNotice && !isDirty ? (
-            <p role="status" className="inline-flex items-center gap-1.5 text-green-700">
+            <p role="status" className="inline-flex items-center gap-1.5 text-admin-green-ink">
               <Check size={15} strokeWidth={2} aria-hidden="true" />
               Cambios guardados
             </p>
           ) : !isCreate && isDirty ? (
-            <p className="text-ink-muted">Tienes cambios sin guardar.</p>
+            <p className="text-admin-muted">Tienes cambios sin guardar.</p>
           ) : null}
         </div>
         {cancelHref && (

@@ -16,15 +16,15 @@ const sizeClasses: Record<DialogSize, string> = {
 
 // Recuadro del ícono en el estilo neutral, según el tono
 const neutralIconClasses: Record<IconTone, string> = {
-  accent: 'bg-admin-hover text-[#3d3c38]',
-  danger: 'bg-[#fdecea] text-[#b42318]',
-  warning: 'bg-[#fdf3dc] text-[#8a5a00]',
+  accent: 'bg-admin-hover text-admin-gray-700',
+  danger: 'bg-admin-danger-soft text-admin-danger',
+  warning: 'bg-admin-warning-soft text-admin-warning-ink',
 }
 
 const iconToneClasses: Record<IconTone, string> = {
   accent: 'bg-admin-accent/10 text-admin-accent ring-admin-accent/15',
-  danger: 'bg-red-50 text-danger ring-red-100',
-  warning: 'bg-amber-50 text-amber-600 ring-amber-100',
+  danger: 'bg-admin-danger-soft text-admin-danger ring-admin-danger-soft',
+  warning: 'bg-admin-warning-soft text-admin-amber ring-admin-warning-soft',
 }
 
 interface AdminDialogProps {
@@ -62,10 +62,10 @@ function AdminDialog({
 
       <div className="fixed inset-0 flex items-end justify-center sm:items-center sm:p-6">
         <DialogPanel
-          className={`flex max-h-[92dvh] w-full animate-admin-pop flex-col will-change-transform motion-reduce:animate-none overflow-hidden bg-white ${
+          className={`flex max-h-[92dvh] w-full animate-admin-pop flex-col will-change-transform motion-reduce:animate-none overflow-hidden bg-admin-surface ${
             isNeutral
               ? 'rounded-t-[14px] text-admin-ink shadow-[0_24px_64px_rgb(28_28_26/0.22)] sm:rounded-[14px]'
-              : 'rounded-t-2xl text-ink shadow-2xl sm:rounded-2xl'
+              : 'rounded-t-2xl text-admin-text shadow-2xl sm:rounded-2xl'
           } ${sizeClasses[size]}`}
         >
           {/* Encabezado */}
@@ -89,7 +89,7 @@ function AdminDialog({
             <div className="min-w-0 flex-1 pt-0.5">
               <DialogTitle className={`font-semibold leading-snug ${isNeutral ? 'text-[15px]' : 'text-base'}`}>{title}</DialogTitle>
               {description && (
-                <Description as="div" className={`mt-0.5 text-[13px] ${isNeutral ? 'text-[#6b6a65]' : 'text-ink-muted'}`}>
+                <Description as="div" className={`mt-0.5 text-[13px] ${isNeutral ? 'text-admin-gray-600' : 'text-admin-muted'}`}>
                   {description}
                 </Description>
               )}
@@ -125,10 +125,10 @@ export function AdminDialogFooter({
   return (
     <div
       className={`flex shrink-0 flex-col-reverse gap-2 border-t px-5 py-4 sm:flex-row sm:items-center sm:justify-end sm:px-6 ${
-        look === 'neutral' ? 'border-admin-row-line bg-white' : 'border-admin-line bg-admin-bg/60'
+        look === 'neutral' ? 'border-admin-row-line bg-admin-surface' : 'border-admin-line bg-admin-bg/60'
       }`}
     >
-      {start && <div className="text-xs text-ink-muted sm:mr-auto">{start}</div>}
+      {start && <div className="text-xs text-admin-muted sm:mr-auto">{start}</div>}
       {children}
     </div>
   )

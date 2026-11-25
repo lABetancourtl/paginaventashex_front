@@ -147,7 +147,7 @@ function CategoryForm({ state, roots, isSaving, serverError, onSubmit, onCancel 
               value={parentId ?? ''}
               onChange={(e) => handleParentChange(e.target.value)}
               disabled={isSaving || isEdit}
-              className={`${adminTextFieldClass} h-10 cursor-pointer appearance-none truncate pr-9 disabled:cursor-not-allowed disabled:bg-admin-bg disabled:opacity-100 disabled:text-[#8b8a84]`}
+              className={`${adminTextFieldClass} h-10 cursor-pointer appearance-none truncate pr-9 disabled:cursor-not-allowed disabled:bg-admin-bg disabled:opacity-100 disabled:text-admin-gray-500`}
             >
               <option value="">Ninguna (es una categoría principal)</option>
               {roots.map((root) => (
@@ -160,7 +160,7 @@ function CategoryForm({ state, roots, isSaving, serverError, onSubmit, onCancel 
               size={16}
               strokeWidth={1.75}
               aria-hidden="true"
-              className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[#8b8a84]"
+              className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-admin-gray-500"
             />
           </div>
         </AdminField>
@@ -202,8 +202,8 @@ function CategoryForm({ state, roots, isSaving, serverError, onSubmit, onCancel 
 
         {/* Vista previa de la dirección */}
         <div className="flex items-center gap-2 rounded-[10px] bg-admin-bg px-3 py-2.5">
-          <Link2 size={14} strokeWidth={1.75} aria-hidden="true" className="shrink-0 text-[#8b8a84]" />
-          <p className="min-w-0 flex-1 truncate font-mono text-xs text-[#6b6a65]">
+          <Link2 size={14} strokeWidth={1.75} aria-hidden="true" className="shrink-0 text-admin-gray-500" />
+          <p className="min-w-0 flex-1 truncate font-mono text-xs text-admin-gray-600">
             {window.location.host}
             {SLUG_PREFIX}
             <span className="text-admin-ink">{slug || 'slug'}</span>
@@ -214,10 +214,10 @@ function CategoryForm({ state, roots, isSaving, serverError, onSubmit, onCancel 
             disabled={!slug}
             aria-label="Copiar dirección"
             title="Copiar dirección"
-            className="inline-flex shrink-0 items-center gap-1 rounded-md px-1.5 py-0.5 text-xs font-medium text-[#6b6a65] transition-colors hover:bg-white hover:text-admin-ink disabled:opacity-40"
+            className="inline-flex shrink-0 items-center gap-1 rounded-md px-1.5 py-0.5 text-xs font-medium text-admin-gray-600 transition-colors hover:bg-admin-surface hover:text-admin-ink disabled:opacity-40"
           >
             {copied ? (
-              <Check size={13} strokeWidth={2} aria-hidden="true" className="text-green-600" />
+              <Check size={13} strokeWidth={2} aria-hidden="true" className="text-admin-green" />
             ) : (
               <Copy size={13} strokeWidth={1.75} aria-hidden="true" />
             )}
@@ -226,7 +226,7 @@ function CategoryForm({ state, roots, isSaving, serverError, onSubmit, onCancel 
         </div>
 
         {slugChanged && (
-          <div className="flex gap-2.5 rounded-[10px] border border-amber-200 bg-amber-50 px-3 py-2.5 text-xs text-amber-800">
+          <div className="flex gap-2.5 rounded-[10px] border border-admin-warning-line bg-admin-warning-soft px-3 py-2.5 text-xs text-admin-warning-ink">
             <AlertTriangle size={15} strokeWidth={1.75} aria-hidden="true" className="mt-px shrink-0" />
             <div className="flex-1">
               <p>
@@ -247,7 +247,7 @@ function CategoryForm({ state, roots, isSaving, serverError, onSubmit, onCancel 
         )}
 
         {serverError && (
-          <p role="alert" className="rounded-[10px] border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-danger">
+          <p role="alert" className="rounded-[10px] border border-admin-danger-line bg-admin-danger-soft px-3 py-2.5 text-sm text-admin-danger">
             {serverError}
           </p>
         )}

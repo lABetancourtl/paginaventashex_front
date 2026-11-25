@@ -111,7 +111,7 @@ function SectionForm({ section, tree, isSaving, serverError, onSubmit, onClose }
               {typeOptions.map(({ value, label, description, icon: Icon }) => (
                 <label
                   key={value}
-                  className="flex cursor-pointer flex-col gap-2 rounded-[10px] border border-[#e2e1dc] p-4 transition-colors hover:border-[#cbcac4] has-checked:border-admin-ink has-checked:shadow-[inset_0_0_0_1px_var(--color-admin-ink)] has-focus-visible:outline-2 has-focus-visible:outline-admin-accent"
+                  className="flex cursor-pointer flex-col gap-2 rounded-[10px] border border-admin-gray-200 p-4 transition-colors hover:border-admin-gray-300 has-checked:border-admin-ink has-checked:shadow-[inset_0_0_0_1px_var(--color-admin-ink)] has-focus-visible:outline-2 has-focus-visible:outline-admin-accent"
                 >
                   <input
                     type="radio"
@@ -121,11 +121,11 @@ function SectionForm({ section, tree, isSaving, serverError, onSubmit, onClose }
                     onChange={() => setType(value)}
                     className="sr-only"
                   />
-                  <span className="flex size-9 items-center justify-center rounded-[10px] bg-admin-hover text-[#3d3c38]">
+                  <span className="flex size-9 items-center justify-center rounded-[10px] bg-admin-hover text-admin-gray-700">
                     <Icon size={18} strokeWidth={1.75} aria-hidden="true" />
                   </span>
                   <span className="text-sm font-semibold">{label}</span>
-                  <span className="text-xs text-[#6b6a65]">{description}</span>
+                  <span className="text-xs text-admin-gray-600">{description}</span>
                 </label>
               ))}
             </div>
@@ -170,7 +170,7 @@ function SectionForm({ section, tree, isSaving, serverError, onSubmit, onClose }
         )}
 
         {serverError && (
-          <p role="alert" className="rounded-[10px] border border-red-200 bg-red-50 px-3 py-2 text-sm text-danger">
+          <p role="alert" className="rounded-[10px] border border-admin-danger-line bg-admin-danger-soft px-3 py-2 text-sm text-admin-danger">
             {serverError}
           </p>
         )}

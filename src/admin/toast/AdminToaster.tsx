@@ -12,8 +12,8 @@ const MAX_TOASTS = 3
 const DEFAULT_DURATION_MS = 4000
 
 const toneStyles: Record<ToastTone, { icon: typeof Info; color: string }> = {
-  success: { icon: CheckCircle2, color: 'text-green-600' },
-  error: { icon: AlertCircle, color: 'text-danger' },
+  success: { icon: CheckCircle2, color: 'text-admin-green' },
+  error: { icon: AlertCircle, color: 'text-admin-danger' },
   info: { icon: Info, color: 'text-admin-accent' },
 }
 
@@ -39,10 +39,10 @@ function ToastItem({ toast, onDismiss }: { toast: Toast; onDismiss: (id: number)
       // Al pasar el mouse se pausa, para alcanzar a leerlo o pulsar "Deshacer"
       onMouseEnter={() => window.clearTimeout(timerRef.current)}
       onMouseLeave={start}
-      className="pointer-events-auto flex w-full items-start gap-3 rounded-xl border border-admin-line bg-white px-4 py-3 text-sm shadow-lg shadow-ink/10 animate-admin-pop sm:w-96"
+      className="pointer-events-auto flex w-full items-start gap-3 rounded-xl border border-admin-line bg-admin-surface px-4 py-3 text-sm shadow-lg shadow-admin-text/10 animate-admin-pop sm:w-96"
     >
       <Icon size={18} strokeWidth={1.75} aria-hidden="true" className={`mt-px shrink-0 ${color}`} />
-      <p className="flex-1 text-ink">{toast.message}</p>
+      <p className="flex-1 text-admin-text">{toast.message}</p>
       {toast.action && (
         <button
           type="button"
@@ -59,7 +59,7 @@ function ToastItem({ toast, onDismiss }: { toast: Toast; onDismiss: (id: number)
         type="button"
         onClick={onClose}
         aria-label="Cerrar aviso"
-        className="-mr-1 shrink-0 rounded-md p-0.5 text-ink-muted hover:bg-admin-bg hover:text-ink"
+        className="-mr-1 shrink-0 rounded-md p-0.5 text-admin-muted hover:bg-admin-bg hover:text-admin-text"
       >
         <X size={15} strokeWidth={1.75} aria-hidden="true" />
       </button>

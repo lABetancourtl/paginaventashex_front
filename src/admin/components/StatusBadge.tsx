@@ -4,11 +4,11 @@ export type BadgeTone = 'success' | 'neutral' | 'warning' | 'danger' | 'info'
 
 // Pastillas con borde, como en el diseño de referencia
 const toneClasses: Record<BadgeTone, { badge: string; dot: string }> = {
-  success: { badge: 'border-green-200 bg-green-50 text-green-700', dot: 'bg-green-500' },
-  neutral: { badge: 'border-admin-line bg-admin-bg text-ink-muted', dot: 'bg-ink-muted/60' },
-  warning: { badge: 'border-amber-200 bg-amber-50 text-amber-700', dot: 'bg-amber-500' },
-  danger: { badge: 'border-red-200 bg-red-50 text-red-700', dot: 'bg-red-500' },
-  info: { badge: 'border-blue-200 bg-blue-50 text-admin-accent', dot: 'bg-admin-accent' },
+  success: { badge: 'border-admin-green-line bg-admin-green-soft text-admin-green-ink', dot: 'bg-admin-green' },
+  neutral: { badge: 'border-admin-line bg-admin-bg text-admin-muted', dot: 'bg-admin-muted/60' },
+  warning: { badge: 'border-admin-warning-line bg-admin-warning-soft text-admin-warning-ink', dot: 'bg-admin-amber' },
+  danger: { badge: 'border-admin-danger-line bg-admin-danger-soft text-admin-danger', dot: 'bg-admin-danger' },
+  info: { badge: 'border-admin-accent-line bg-admin-accent-soft text-admin-accent', dot: 'bg-admin-accent' },
 }
 
 interface StatusBadgeProps {

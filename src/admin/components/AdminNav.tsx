@@ -3,9 +3,10 @@ import { LogOut, Store } from 'lucide-react'
 import { useAuth } from '../../features/auth/hooks/useAuth'
 import { adminLinks } from '../adminLinks'
 import UserAvatar from '../../components/UserAvatar'
+import AdminThemeToggle from './AdminThemeToggle'
 
 const itemBase = 'flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors'
-const inactiveClass = 'text-[#5d5c57] hover:bg-admin-hover hover:text-admin-ink'
+const inactiveClass = 'text-admin-gray-600 hover:bg-admin-hover hover:text-admin-ink'
 
 interface AdminNavProps {
   onNavigate?: () => void
@@ -37,7 +38,7 @@ function AdminNav({ onNavigate }: AdminNavProps) {
                 <Icon size={18} strokeWidth={1.75} aria-hidden="true" className="shrink-0" />
                 <span className="min-w-0">
                   <span className="block">{label}</span>
-                  <span className="block truncate text-xs font-normal text-[#8b8a84]">{description}</span>
+                  <span className="block truncate text-xs font-normal text-admin-gray-500">{description}</span>
                 </span>
               </NavLink>
             </li>
@@ -49,7 +50,7 @@ function AdminNav({ onNavigate }: AdminNavProps) {
         {session && (
           <div className="mb-2 flex items-center gap-3 px-3">
             <UserAvatar seed={session.email} size={32} className="ring-1 ring-admin-line" />
-            <p className="min-w-0 truncate text-sm text-ink-muted">{session.email}</p>
+            <p className="min-w-0 truncate text-sm text-admin-muted">{session.email}</p>
           </div>
         )}
         <Link to="/" onClick={onNavigate} className={`${itemBase} ${inactiveClass}`}>
@@ -60,6 +61,7 @@ function AdminNav({ onNavigate }: AdminNavProps) {
           <LogOut size={18} strokeWidth={1.6} aria-hidden="true" />
           Cerrar sesión
         </button>
+        <AdminThemeToggle className={`${itemBase} ${inactiveClass}`} />
       </div>
     </div>
   )

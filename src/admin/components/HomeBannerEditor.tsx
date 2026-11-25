@@ -1,6 +1,6 @@
 import { useId, useState } from 'react'
 import type { ChangeEvent, DragEvent } from 'react'
-import { ArrowDown, ArrowUp, ImagePlus, Link2, Smartphone, Trash2 } from 'lucide-react'
+import { ArrowLeft, ArrowRight, ImagePlus, Link2, Monitor, Smartphone, Trash2 } from 'lucide-react'
 import AdminConfirmDialog from './AdminConfirmDialog'
 import HomeCategorySelect from './HomeCategorySelect'
 import { ApiRequestError } from '../../api/client'
@@ -29,7 +29,7 @@ import {
 } from '../homeSections'
 import { cloudinaryResizeAfter } from '../../utils/cloudinary'
 const tileButtonClass =
-  'inline-flex size-8 items-center justify-center rounded-lg text-[#6b6a65] transition-colors hover:bg-admin-hover hover:text-admin-ink disabled:cursor-not-allowed disabled:opacity-40'
+  'inline-flex size-8 items-center justify-center rounded-lg text-admin-gray-600 transition-colors hover:bg-admin-hover hover:text-admin-ink disabled:cursor-not-allowed disabled:opacity-40'
 
 interface UploadProgress {
   current: number
@@ -57,7 +57,7 @@ interface BannerTileProps {
 }
 
 const mobileButtonClass =
-  'inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-[#dcdbd6] bg-white px-2.5 text-xs font-medium text-admin-ink transition-colors hover:bg-admin-bg'
+  'inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-admin-gray-200 bg-admin-surface px-2.5 text-xs font-medium text-admin-ink transition-colors hover:bg-admin-bg'
 
 function BannerTile({
   item,
@@ -86,20 +86,79 @@ function BannerTile({
   const kind = item.mediaType === 'Video' ? 'Video' : 'Imagen'
 
   return (
-    <li className="flex gap-3 rounded-[10px] border border-admin-line bg-white p-2.5">
-      <div className="w-16 shrink-0 overflow-hidden rounded-lg bg-admin-active">
+    <li className="space-y-2.5 rounded-[10px] border border-admin-line bg-admin-surface p-2.5">
+      {/* Cabecera: número y tipo; a la derecha, mover y quitar */}
+      <div className="flex items-center gap-1">
+        <p className="min-w-0 flex-1 pl-0.5 text-[13px] font-medium">
+          <span className="font-mono text-xs text-admin-gray-400">{String(index + 1).padStart(2, '0')}</span> · {kind}
+        </p>
+        {/* En la tienda van de izquierda a derecha: "antes" es más a la izquierda */}
+        {total > 1 && (
+          <>
+            <button
+              type="button"
+              onClick={() => onMove(-1)}
+              disabled={isBusy || index === 0}
+              aria-label={`Mover el medio ${index + 1} antes`}
+              title="Mover antes (más a la izquierda)"
+              className={tileButtonClass}
+            >
+              <ArrowLeft size={15} strokeWidth={1.75} aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              onClick={() => onMove(1)}
+              disabled={isBusy || index === total - 1}
+              aria-label={`Mover el medio ${index + 1} después`}
+              title="Mover después (más a la derecha)"
+              className={tileButtonClass}
+            >
+              <ArrowRight size={15} strokeWidth={1.75} aria-hidden="true" />
+            </button>
+          </>
+        )}
+        <button
+          type="button"
+          onClick={onDelete}
+          disabled={isBusy}
+          aria-label={`Quitar el medio ${index + 1}`}
+          title="Quitar"
+          className={`${tileButtonClass} hover:bg-admin-danger-soft! hover:text-admin-danger!`}
+        >
+          <Trash2 size={15} strokeWidth={1.75} aria-hidden="true" />
+        </button>
+      </div>
+
+      {/* Miniatura de la imagen principal completa, con su proporción real (sin recortes) */}
+      <div className="relative overflow-hidden rounded-lg bg-admin-active">
         {item.mediaType === 'Video' ? (
-          <video src={item.url} autoPlay muted loop playsInline preload="metadata" className="size-full object-cover" />
+          <video
+            src={item.url}
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="metadata"
+            className="mx-auto block max-h-44 w-full object-contain"
+          />
         ) : (
-          <img src={cloudinaryUrl(item.url, 200)} alt={`Medio ${index + 1}`} loading="lazy" className="size-full object-cover" />
+          <img
+            src={cloudinaryUrl(item.url, 640)}
+            alt={`Medio ${index + 1}`}
+            loading="lazy"
+            className="mx-auto block max-h-44 w-full object-contain"
+          />
+        )}
+        {canHaveMobile && (
+          <span className="absolute left-1.5 top-1.5 inline-flex items-center gap-1 rounded-md bg-black/55 px-1.5 py-0.5 text-[10px] font-medium text-white backdrop-blur-sm">
+            <Monitor size={11} strokeWidth={2} aria-hidden="true" />
+            Computador
+          </span>
         )}
       </div>
 
-      <div className="min-w-0 flex-1 space-y-1.5">
-        <p className="text-[13px] font-medium">
-          <span className="font-mono text-xs text-[#9a9993]">{String(index + 1).padStart(2, '0')}</span> · {kind}
-        </p>
-        <label htmlFor={selectId} className="flex items-center gap-1 text-[11px] font-medium text-[#8b8a84]">
+      <div className="space-y-1.5">
+        <label htmlFor={selectId} className="flex items-center gap-1 text-[11px] font-medium text-admin-gray-500">
           <Link2 size={12} strokeWidth={2} aria-hidden="true" />
           {isSavingLink ? 'Guardando enlace…' : 'Lleva a'}
         </label>
@@ -113,13 +172,13 @@ function BannerTile({
           className="h-9 text-xs"
         />
         {linkInactive && (
-          <p className="text-[11px] font-medium text-[#8a5a00]">La categoría está inactiva: en la tienda no será un enlace.</p>
+          <p className="text-[11px] font-medium text-admin-warning-ink">La categoría está inactiva: en la tienda no será un enlace.</p>
         )}
 
         {/* Versión para celular (4:5): reemplaza a la principal en pantallas chicas */}
         {canHaveMobile && (
           <div className="pt-1.5">
-            <p className="mb-1.5 flex items-center gap-1 text-[11px] font-medium text-[#8b8a84]">
+            <p className="mb-1.5 flex items-center gap-1 text-[11px] font-medium text-admin-gray-500">
               <Smartphone size={12} strokeWidth={2} aria-hidden="true" />
               {mobileStatus ?? 'Versión celular (4:5)'}
             </p>
@@ -149,7 +208,7 @@ function BannerTile({
                     type="button"
                     onClick={onMobileRemove}
                     disabled={mobileBusy}
-                    className="inline-flex h-8 items-center rounded-lg px-2.5 text-xs font-medium text-[#b42318] transition-colors hover:bg-[#fdecea] disabled:opacity-50"
+                    className="inline-flex h-8 items-center rounded-lg px-2.5 text-xs font-medium text-admin-danger transition-colors hover:bg-admin-danger-soft disabled:opacity-50"
                   >
                     Quitar
                   </button>
@@ -166,40 +225,6 @@ function BannerTile({
             )}
           </div>
         )}
-      </div>
-
-      {/* En la tienda van de izquierda a derecha: "antes" es más a la izquierda */}
-      <div className="-mr-0.5 flex shrink-0 flex-col items-center">
-        <button
-          type="button"
-          onClick={() => onMove(-1)}
-          disabled={isBusy}
-          aria-label={`Mover el medio ${index + 1} antes`}
-          title="Mover antes (más a la izquierda)"
-          className={`${tileButtonClass} ${index === 0 ? 'invisible' : ''}`}
-        >
-          <ArrowUp size={15} strokeWidth={1.75} aria-hidden="true" />
-        </button>
-        <button
-          type="button"
-          onClick={() => onMove(1)}
-          disabled={isBusy}
-          aria-label={`Mover el medio ${index + 1} después`}
-          title="Mover después (más a la derecha)"
-          className={`${tileButtonClass} ${index === total - 1 ? 'invisible' : ''}`}
-        >
-          <ArrowDown size={15} strokeWidth={1.75} aria-hidden="true" />
-        </button>
-        <button
-          type="button"
-          onClick={onDelete}
-          disabled={isBusy}
-          aria-label={`Quitar el medio ${index + 1}`}
-          title="Quitar"
-          className={`${tileButtonClass} mt-auto hover:bg-[#fdecea]! hover:text-[#b42318]!`}
-        >
-          <Trash2 size={15} strokeWidth={1.75} aria-hidden="true" />
-        </button>
       </div>
     </li>
   )
@@ -395,7 +420,7 @@ function HomeBannerEditor({ sectionId, items, tree }: HomeBannerEditorProps) {
       </ul>
 
       {items.length > 1 && items.some((item) => item.mobileUrl) && (
-        <p className="flex items-start gap-1.5 rounded-[10px] bg-admin-bg px-3 py-2 text-[11px] text-[#6b6a65]">
+        <p className="flex items-start gap-1.5 rounded-[10px] bg-admin-bg px-3 py-2 text-[11px] text-admin-gray-600">
           <Smartphone size={13} strokeWidth={1.75} aria-hidden="true" className="mt-px shrink-0" />
           La versión celular solo se usa cuando el banner tiene una foto. Se conserva por si vuelves a dejar una sola.
         </p>
@@ -411,7 +436,7 @@ function HomeBannerEditor({ sectionId, items, tree }: HomeBannerEditorProps) {
             className={`flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-[10px] border-[1.5px] border-dashed px-3 py-2 text-center text-[13px] font-medium transition-colors md:min-h-10 ${
               isDragging
                 ? 'border-admin-accent bg-admin-accent/5 text-admin-accent'
-                : 'border-[#d0cfc9] bg-white text-[#4a4945] hover:border-admin-accent hover:text-admin-accent'
+                : 'border-admin-gray-300 bg-admin-surface text-admin-gray-700 hover:border-admin-accent hover:text-admin-accent'
             } ${isBusy ? 'pointer-events-none opacity-50' : ''}`}
           >
             <ImagePlus size={16} strokeWidth={1.6} aria-hidden="true" className={isUploading ? 'animate-pulse' : ''} />
@@ -430,7 +455,7 @@ function HomeBannerEditor({ sectionId, items, tree }: HomeBannerEditorProps) {
         </div>
       )}
 
-      <p className="text-[11px] leading-relaxed text-[#8b8a84]">
+      <p className="text-[11px] leading-relaxed text-admin-gray-500">
         De 1 a {MAX_BANNER_ITEMS}, uno al lado del otro y en este orden; uno solo ocupa todo el ancho. Imágenes JPG,
         PNG, WebP o GIF hasta {MAX_BANNER_IMAGE_MB} MB. Videos MP4, WebM o MOV hasta {MAX_BANNER_VIDEO_MB} MB (sin
         sonido y en bucle). Si la imagen lleva texto, debe ir dentro de la imagen. También puedes arrastrar los
@@ -439,7 +464,7 @@ function HomeBannerEditor({ sectionId, items, tree }: HomeBannerEditorProps) {
 
       {progress && (
         <div role="status" className="space-y-1.5">
-          <p className="text-xs text-[#6b6a65]">
+          <p className="text-xs text-admin-gray-600">
             Subiendo {progress.total > 1 ? `${progress.current} de ${progress.total}: ` : ''}
             {progress.fileName} ({progress.percent}%)
             {progress.percent === 100 && ' · procesando…'}
@@ -458,7 +483,7 @@ function HomeBannerEditor({ sectionId, items, tree }: HomeBannerEditorProps) {
       )}
 
       {problems.length > 0 && (
-        <ul role="alert" className="space-y-1 rounded-[10px] border border-red-200 bg-red-50 px-3 py-2 text-xs text-danger">
+        <ul role="alert" className="space-y-1 rounded-[10px] border border-admin-danger-line bg-admin-danger-soft px-3 py-2 text-xs text-admin-danger">
           {problems.map((problem) => (
             <li key={problem}>{problem}</li>
           ))}

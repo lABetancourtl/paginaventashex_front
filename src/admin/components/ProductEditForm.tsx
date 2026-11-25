@@ -23,7 +23,7 @@ function FieldLabel({ htmlFor, label, count }: { htmlFor: string; label: string;
   return (
     <span className="mb-1.5 flex justify-between text-[13px] font-medium">
       <label htmlFor={htmlFor}>{label}</label>
-      {count && <span className="font-normal tabular-nums text-[#9a9993]">{count}</span>}
+      {count && <span className="font-normal tabular-nums text-admin-gray-400">{count}</span>}
     </span>
   )
 }
@@ -31,7 +31,7 @@ function FieldLabel({ htmlFor, label, count }: { htmlFor: string; label: string;
 function FieldError({ id, error }: { id: string; error?: string }) {
   if (!error) return null
   return (
-    <p id={id} className="mt-1.5 text-xs font-medium text-danger">
+    <p id={id} className="mt-1.5 text-xs font-medium text-admin-danger">
       {error}
     </p>
   )
@@ -152,7 +152,7 @@ function ProductEditForm({ formId, product, isSaving, serverError, onDirtyChange
             {errors.description ? (
               <FieldError id={`${ids.description}-error`} error={errors.description} />
             ) : (
-              <p id={`${ids.description}-hint`} className="mt-1.5 text-xs text-[#8b8a84]">
+              <p id={`${ids.description}-hint`} className="mt-1.5 text-xs text-admin-gray-500">
                 Material, ajuste y cuidados. Es lo que más preguntan los clientes.
               </p>
             )}
@@ -165,7 +165,7 @@ function ProductEditForm({ formId, product, isSaving, serverError, onDirtyChange
           <div className="flex-[1_1_200px]">
             <FieldLabel htmlFor={ids.price} label="Precio de venta" />
             <div className="relative">
-              <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-[#8b8a84]">$</span>
+              <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-admin-gray-500">$</span>
               <input
                 id={ids.price}
                 name="price"
@@ -177,7 +177,7 @@ function ProductEditForm({ formId, product, isSaving, serverError, onDirtyChange
                 className={`${adminTextFieldClass} h-10 pl-7 pr-12 tabular-nums`}
                 {...invalid('price')}
               />
-              <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-xs text-[#9a9993]">
+              <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-xs text-admin-gray-400">
                 COP
               </span>
             </div>
@@ -201,8 +201,8 @@ function ProductEditForm({ formId, product, isSaving, serverError, onDirtyChange
                     disabled={isSaving}
                     className={`h-10 min-w-[52px] rounded-[9px] border px-3 text-[13px] font-medium tabular-nums transition-colors disabled:opacity-60 ${
                       isActive
-                        ? 'border-admin-ink bg-admin-ink text-white'
-                        : 'border-[#e2e1dc] bg-white text-[#3d3c38] hover:border-[#cbcac4]'
+                        ? 'border-admin-ink bg-admin-ink text-admin-on-ink'
+                        : 'border-admin-gray-200 bg-admin-surface text-admin-gray-700 hover:border-admin-gray-300'
                     }`}
                   >
                     {option === 0 ? 'Sin' : `${option}%`}
@@ -212,8 +212,8 @@ function ProductEditForm({ formId, product, isSaving, serverError, onDirtyChange
               <label
                 className={`flex h-10 w-[92px] items-center gap-1 rounded-[9px] border px-3 transition-colors focus-within:ring-4 focus-within:ring-admin-accent/10 ${
                   isCustomActive
-                    ? 'border-admin-ink bg-white'
-                    : 'border-[#e2e1dc] bg-white hover:border-[#cbcac4] focus-within:border-admin-accent'
+                    ? 'border-admin-ink bg-admin-surface'
+                    : 'border-admin-gray-200 bg-admin-surface hover:border-admin-gray-300 focus-within:border-admin-accent'
                 }`}
               >
                 <span className="sr-only">Otro porcentaje de descuento</span>
@@ -224,26 +224,26 @@ function ProductEditForm({ formId, product, isSaving, serverError, onDirtyChange
                   onChange={handleCustomDiscount}
                   placeholder="Otro"
                   disabled={isSaving}
-                  className="w-full min-w-0 border-0 bg-transparent p-0 text-[13px] font-medium tabular-nums text-admin-ink placeholder:font-normal placeholder:text-[#9a9993] focus:outline-none"
+                  className="w-full min-w-0 border-0 bg-transparent p-0 text-[13px] font-medium tabular-nums text-admin-ink placeholder:font-normal placeholder:text-admin-gray-400 focus:outline-none"
                 />
-                <span className="text-[13px] text-[#8b8a84]">%</span>
+                <span className="text-[13px] text-admin-gray-500">%</span>
               </label>
             </div>
-            <p className="mt-1.5 text-xs text-[#8b8a84]">Elige un atajo o escribe otro porcentaje (1 a 99).</p>
+            <p className="mt-1.5 text-xs text-admin-gray-500">Elige un atajo o escribe otro porcentaje (1 a 99).</p>
           </div>
 
           <div className="flex basis-full flex-wrap items-center gap-x-4 gap-y-2 rounded-[10px] bg-admin-bg px-4 py-3.5">
             <div className="flex flex-col">
-              <span className="text-xs text-[#6b6a65]">Precio que ve el cliente</span>
+              <span className="text-xs text-admin-gray-600">Precio que ve el cliente</span>
               <span className="flex items-baseline gap-2">
                 <span className="text-xl font-semibold tracking-tight tabular-nums">{formatCOP(finalPrice)}</span>
                 {discount > 0 && (
-                  <span className="text-[13px] tabular-nums text-[#8b8a84] line-through">{formatCOP(price)}</span>
+                  <span className="text-[13px] tabular-nums text-admin-gray-500 line-through">{formatCOP(price)}</span>
                 )}
               </span>
             </div>
             {discount > 0 && (
-              <span className="rounded-[10px] bg-[#e8f5ec] px-2 py-0.5 text-xs font-semibold text-[#1f7a45]">
+              <span className="rounded-[10px] bg-admin-green-soft px-2 py-0.5 text-xs font-semibold text-admin-green-ink">
                 −{discount}% · ahorra {formatCOP(price - finalPrice)}
               </span>
             )}
@@ -252,7 +252,7 @@ function ProductEditForm({ formId, product, isSaving, serverError, onDirtyChange
       </Panel>
 
       {serverError && (
-        <p role="alert" className="rounded-[10px] border border-red-200 bg-red-50 px-4 py-3 text-sm text-danger">
+        <p role="alert" className="rounded-[10px] border border-admin-danger-line bg-admin-danger-soft px-4 py-3 text-sm text-admin-danger">
           {serverError}
         </p>
       )}

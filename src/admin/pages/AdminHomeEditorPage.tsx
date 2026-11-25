@@ -20,6 +20,8 @@ import AdminConfirmDialog from '../components/AdminConfirmDialog'
 import HomeActivateEmptyDialog from '../components/HomeActivateEmptyDialog'
 import HomeBannerEditor from '../components/HomeBannerEditor'
 import HomeBlockList from '../components/HomeBlockList'
+import HomeIntroCard from '../components/HomeIntroCard'
+import { isHomeIntroSection } from '../../features/home/intro'
 import DevicePreviewFrame from '../components/DevicePreviewFrame'
 import HomeLivePreview from '../components/HomeLivePreview'
 import type { PreviewContent } from '../components/HomeLivePreview'
@@ -84,7 +86,10 @@ function AdminHomeEditorPage() {
   const navigate = useNavigate()
   const toast = useAdminToast()
 
-  const { data: sections, isPending, error } = useHomeSections()
+  const { data: allSections, isPending, error } = useHomeSections()
+  // La sección reservada de la animación de entrada no es un bloque: tiene su propia tarjeta
+  const introSection = allSections?.find(isHomeIntroSection)
+  const sections = allSections?.filter((section) => !isHomeIntroSection(section))
   const { data: tree } = useAdminCategoryTree()
 
   const createSection = useCreateHomeSection()
@@ -113,8 +118,9 @@ function AdminHomeEditorPage() {
   const selectedIndex = selected && sections ? sections.indexOf(selected) : -1
   const isBanner = selected?.type === 'Banner'
 
+  // Cambiar de bloque cambia la URL, pero no es otra página: la ventana no vuelve arriba
   const select = (section: HomeSectionAdmin) => {
-    if (section.id !== selected?.id) navigate(sectionPath(section.id), { replace: true })
+    if (section.id !== selected?.id) navigate(sectionPath(section.id), { replace: true, preventScrollReset: true })
   }
 
   // ─── Contenido de todos los bloques, para la vista previa ─
@@ -210,7 +216,7 @@ function AdminHomeEditorPage() {
         onSuccess: (newId) => {
           setDialog(null)
           toast({ message: 'Bloque agregado al final. Ahora agrégale contenido.' })
-          navigate(sectionPath(newId), { replace: true })
+          navigate(sectionPath(newId), { replace: true, preventScrollReset: true })
         },
       })
     } else {
@@ -285,7 +291,7 @@ function AdminHomeEditorPage() {
         setToDelete(null)
         if (wasSelected) setDraft(null)
         toast({ message: `"${name}" se eliminó.` })
-        if (wasSelected) navigate('/admin/inicio', { replace: true })
+        if (wasSelected) navigate('/admin/inicio', { replace: true, preventScrollReset: true })
       },
     })
   }
@@ -336,18 +342,18 @@ function AdminHomeEditorPage() {
     const viewAllInactive = selected.categoryId !== null && !isCategoryUsable(tree, selected.categoryId)
 
     const status = !selected.isActive
-      ? { dot: 'bg-[#b5b4ae]', ink: 'text-[#6b6a65]', text: 'Oculto: no se ve en la tienda' }
+      ? { dot: 'bg-admin-gray-400', ink: 'text-admin-gray-600', text: 'Oculto: no se ve en la tienda' }
       : count === 0
-        ? { dot: 'bg-[#e3a008]', ink: 'text-[#8a5a00]', text: 'Activo, pero vacío: la tienda no lo muestra' }
-        : { dot: 'bg-[#2f9e5b]', ink: 'text-[#1f7a45]', text: 'Publicado: se ve en la página de inicio' }
+        ? { dot: 'bg-admin-amber', ink: 'text-admin-warning-ink', text: 'Activo, pero vacío: la tienda no lo muestra' }
+        : { dot: 'bg-admin-green', ink: 'text-admin-green-ink', text: 'Publicado: se ve en la página de inicio' }
 
     panel = (
       <>
         <div className="space-y-1 border-b border-admin-row-line px-5 py-4">
-          <p className="text-xs text-[#8b8a84]">
+          <p className="text-xs text-admin-gray-500">
             {sectionTypeLabel(selected)} · posición {selectedIndex + 1} de {sections.length}
           </p>
-          <h2 className={`break-words text-[17px] font-semibold tracking-tight ${!isBanner && !selected.title ? 'italic text-[#8b8a84]' : ''}`}>
+          <h2 className={`break-words text-[17px] font-semibold tracking-tight ${!isBanner && !selected.title ? 'italic text-admin-gray-500' : ''}`}>
             {name}
           </h2>
           <p className={`flex items-center gap-1.5 text-[13px] font-medium ${status.ink}`}>
@@ -368,18 +374,18 @@ function AdminHomeEditorPage() {
               </div>
               <dl className="grid grid-cols-2 gap-3 text-xs">
                 <div className="min-w-0">
-                  <dt className="text-[#8b8a84]">Título</dt>
-                  <dd className={`mt-0.5 break-words text-[13px] font-medium ${selected.title ? '' : 'italic text-[#8b8a84]'}`}>
+                  <dt className="text-admin-gray-500">Título</dt>
+                  <dd className={`mt-0.5 break-words text-[13px] font-medium ${selected.title ? '' : 'italic text-admin-gray-500'}`}>
                     {selected.title ?? 'Sin título'}
                   </dd>
                 </div>
                 <div className="min-w-0">
-                  <dt className="text-[#8b8a84]">“Ver todo” lleva a</dt>
-                  <dd className={`mt-0.5 text-[13px] font-medium ${selected.categoryName ? '' : 'italic text-[#8b8a84]'}`}>
+                  <dt className="text-admin-gray-500">“Ver todo” lleva a</dt>
+                  <dd className={`mt-0.5 text-[13px] font-medium ${selected.categoryName ? '' : 'italic text-admin-gray-500'}`}>
                     {selected.categoryName ?? 'Sin botón'}
                   </dd>
                   {viewAllInactive && (
-                    <dd className="mt-0.5 text-[11px] font-medium text-[#8a5a00]">Categoría inactiva: el botón no se mostrará.</dd>
+                    <dd className="mt-0.5 text-[11px] font-medium text-admin-warning-ink">Categoría inactiva: el botón no se mostrará.</dd>
                   )}
                 </div>
               </dl>
@@ -396,10 +402,10 @@ function AdminHomeEditorPage() {
             {!contentQuery || contentQuery.isPending ? (
               <div className="animate-pulse space-y-2">
                 <div className="h-16 rounded-[10px] bg-admin-active" />
-                <div className="h-16 rounded-[10px] bg-[#f3f2ee]" />
+                <div className="h-16 rounded-[10px] bg-admin-gray-100" />
               </div>
             ) : contentQuery.error ? (
-              <p role="alert" className="text-sm text-danger">
+              <p role="alert" className="text-sm text-admin-danger">
                 {contentQuery.error.message}
               </p>
             ) : isBanner ? (
@@ -440,7 +446,7 @@ function AdminHomeEditorPage() {
               deleteSection.reset()
               setToDelete(selected)
             }}
-            className={`${adminGhostButtonClass} ml-auto text-[#b42318]! hover:bg-[#fdecea]!`}
+            className={`${adminGhostButtonClass} ml-auto text-admin-danger! hover:bg-admin-danger-soft!`}
           >
             <Trash2 size={14} strokeWidth={1.75} aria-hidden="true" />
             Eliminar
@@ -463,50 +469,57 @@ function AdminHomeEditorPage() {
   } else if (error) {
     body = (
       <section role="alert" className={`${adminPanelClass} flex flex-col items-center gap-2 px-6 py-14 text-center`}>
-        <span className="flex size-11 items-center justify-center rounded-full bg-[#fdecea] text-[#b42318]">
+        <span className="flex size-11 items-center justify-center rounded-full bg-admin-danger-soft text-admin-danger">
           <CloudOff size={20} strokeWidth={1.75} aria-hidden="true" />
         </span>
         <p className="mt-1 text-[15px] font-semibold">No pudimos cargar la página de inicio</p>
-        <p className="max-w-[340px] text-sm text-[#6b6a65]">{error.message}</p>
+        <p className="max-w-[340px] text-sm text-admin-gray-600">{error.message}</p>
       </section>
     )
-  } else if (sections.length === 0) {
+  } else if (!sections || sections.length === 0) {
     body = (
-      <section className={`${adminPanelClass} flex flex-col items-center gap-2 px-6 pb-[68px] pt-16 text-center`}>
-        <span className="flex size-[52px] items-center justify-center rounded-[14px] bg-admin-hover text-[#4a4945]">
-          <LayoutTemplate size={24} strokeWidth={1.5} aria-hidden="true" />
-        </span>
-        <p className="mt-1.5 text-base font-semibold">La página de inicio está vacía</p>
-        <p className="max-w-[380px] text-sm text-[#6b6a65]">
-          Agrega banners y estantes de productos, en el orden que quieras. La tienda muestra un mensaje genérico
-          mientras tanto.
-        </p>
-        <button type="button" onClick={openCreate} className={`${adminSolidButtonClass} mt-2.5`}>
-          <Plus size={14} strokeWidth={2} aria-hidden="true" />
-          Agregar bloque
-        </button>
-      </section>
+      <div className="grid grid-cols-1 gap-3.5 md:gap-5 xl:grid-cols-[minmax(260px,320px)_minmax(0,1fr)] xl:items-start">
+        <HomeIntroCard intro={introSection} />
+        <section className={`${adminPanelClass} flex flex-col items-center gap-2 px-6 pb-[68px] pt-16 text-center`}>
+          <span className="flex size-[52px] items-center justify-center rounded-[14px] bg-admin-hover text-admin-gray-700">
+            <LayoutTemplate size={24} strokeWidth={1.5} aria-hidden="true" />
+          </span>
+          <p className="mt-1.5 text-base font-semibold">La página de inicio está vacía</p>
+          <p className="max-w-[380px] text-sm text-admin-gray-600">
+            Agrega banners y estantes de productos, en el orden que quieras. La tienda muestra un mensaje genérico
+            mientras tanto.
+          </p>
+          <button type="button" onClick={openCreate} className={`${adminSolidButtonClass} mt-2.5`}>
+            <Plus size={14} strokeWidth={2} aria-hidden="true" />
+            Agregar bloque
+          </button>
+        </section>
+        </div>
     )
   } else {
     body = (
       // Celular y tablet: una columna (lista, editor, vista previa).
       // Pantallas grandes: tres columnas, cada una con su propio scroll
       <div className="grid grid-cols-1 gap-3.5 md:gap-5 xl:grid-cols-[minmax(260px,320px)_minmax(0,1fr)_minmax(320px,380px)] xl:items-start">
-        <aside
-          aria-label="Bloques de la página"
-          className={`${adminPanelClass} flex max-h-[60vh] min-h-0 flex-col overflow-hidden ${stickyColumnClass}`}
-        >
-          <HomeBlockList
-            sections={sections}
-            selectedId={selected?.id}
-            tree={tree}
-            updatingId={setStatus.isPending ? setStatus.variables?.id : undefined}
-            contentCounts={contentCounts}
-            onSelect={select}
-            onToggleStatus={handleToggleStatus}
-            onAdd={openCreate}
-          />
-        </aside>
+        {/* Columna izquierda: animación de entrada y lista de bloques */}
+        <div className={`flex min-h-0 flex-col gap-3.5 ${stickyColumnClass}`}>
+          <HomeIntroCard intro={introSection} />
+          <aside
+            aria-label="Bloques de la página"
+            className={`${adminPanelClass} flex max-h-[60vh] min-h-0 flex-col overflow-hidden xl:max-h-none xl:flex-1`}
+          >
+            <HomeBlockList
+              sections={sections}
+              selectedId={selected?.id}
+              tree={tree}
+              updatingId={setStatus.isPending ? setStatus.variables?.id : undefined}
+              contentCounts={contentCounts}
+              onSelect={select}
+              onToggleStatus={handleToggleStatus}
+              onAdd={openCreate}
+            />
+          </aside>
+        </div>
 
         <section
           aria-label="Vista previa"
@@ -514,7 +527,7 @@ function AdminHomeEditorPage() {
         >
           <div className="flex flex-wrap items-center gap-x-2 gap-y-2 border-b border-admin-row-line px-5 py-3 text-[13px]">
             <h2 className="font-semibold text-admin-ink">Vista previa</h2>
-            <span className="text-[#8b8a84]">· toca un bloque para editarlo</span>
+            <span className="text-admin-gray-500">· toca un bloque para editarlo</span>
             {/* Computador o celular: la de celular se dibuja en un iframe del ancho de un teléfono */}
             <div
               role="radiogroup"
@@ -536,7 +549,7 @@ function AdminHomeEditorPage() {
                     aria-checked={isActive}
                     onClick={() => changePreviewDevice(value)}
                     className={`inline-flex h-[30px] items-center gap-1.5 rounded-[7px] px-2.5 text-[13px] font-medium transition-colors ${
-                      isActive ? 'bg-white text-admin-ink shadow-[0_1px_2px_rgb(0_0_0/0.08)]' : 'text-[#6b6a65] hover:text-admin-ink'
+                      isActive ? 'bg-admin-surface text-admin-ink shadow-[0_1px_2px_rgb(0_0_0/0.08)]' : 'text-admin-gray-600 hover:text-admin-ink'
                     }`}
                   >
                     <Icon size={14} strokeWidth={1.75} aria-hidden="true" />
@@ -559,7 +572,7 @@ function AdminHomeEditorPage() {
           ) : (
             <div className="flex justify-center bg-admin-bg px-4 py-6">
               {/* Marco de teléfono */}
-              <div className="max-w-full rounded-[28px] border border-admin-line bg-white p-2.5 shadow-[0_8px_24px_rgb(28_28_26/0.08)]">
+              <div className="max-w-full rounded-[28px] border border-admin-line bg-admin-surface p-2.5 shadow-[0_8px_24px_rgb(28_28_26/0.08)]">
                 <DevicePreviewFrame width={MOBILE_PREVIEW_WIDTH} title="Vista previa en celular">
                   <HomeLivePreview
                     sections={sections}
@@ -592,10 +605,10 @@ function AdminHomeEditorPage() {
         <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div className="min-w-0">
             <h1 className="text-2xl font-semibold tracking-tight text-admin-ink">Página de inicio</h1>
-            <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-[#6b6a65]">
+            <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-admin-gray-600">
               <span>{summary}</span>
-              <span role="status" className={`inline-flex items-center gap-1.5 font-medium ${isDirty ? 'text-[#8a5a00]' : 'text-[#1f7a45]'}`}>
-                <span aria-hidden="true" className={`size-[7px] rounded-full ${isDirty ? 'bg-[#e3a008]' : 'bg-[#2f9e5b]'}`} />
+              <span role="status" className={`inline-flex items-center gap-1.5 font-medium ${isDirty ? 'text-admin-warning-ink' : 'text-admin-green-ink'}`}>
+                <span aria-hidden="true" className={`size-[7px] rounded-full ${isDirty ? 'bg-admin-amber' : 'bg-admin-green'}`} />
                 {isDirty ? 'Cambios sin guardar en el estante' : 'Todo guardado'}
               </span>
             </div>

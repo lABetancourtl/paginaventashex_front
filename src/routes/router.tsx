@@ -24,6 +24,7 @@ const AdminProductsPage = lazy(() => import('../admin/pages/AdminProductsPage'))
 const AdminProductCreatePage = lazy(() => import('../admin/pages/AdminProductCreatePage'))
 const AdminProductEditPage = lazy(() => import('../admin/pages/AdminProductEditPage'))
 const AdminHomeEditorPage = lazy(() => import('../admin/pages/AdminHomeEditorPage'))
+const AdminAnalyticsPage = lazy(() => import('../admin/pages/AdminAnalyticsPage'))
 
 export const router = createBrowserRouter([
   {
@@ -84,6 +85,7 @@ export const router = createBrowserRouter([
       // Un solo editor: el :id opcional solo indica qué bloque está seleccionado
       { path: 'inicio/:id?', element: <AdminHomeEditorPage /> },
       { path: 'pedidos', element: <AdminPlaceholderPage title="Pedidos" /> },
+      { path: 'estadisticas', element: <AdminAnalyticsPage /> },
     ],
   },
 ])

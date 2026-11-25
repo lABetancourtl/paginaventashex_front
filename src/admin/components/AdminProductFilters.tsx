@@ -8,8 +8,8 @@ const SEARCH_DELAY_MS = 400
 
 const statusFilters: { value: StatusFilter; label: string; dot?: string }[] = [
   { value: 'todos', label: 'Todos' },
-  { value: 'activos', label: 'Visibles', dot: 'bg-[#2f9e5b]' },
-  { value: 'inactivos', label: 'Ocultos', dot: 'bg-[#a3a29c]' },
+  { value: 'activos', label: 'Visibles', dot: 'bg-admin-green' },
+  { value: 'inactivos', label: 'Ocultos', dot: 'bg-admin-gray-400' },
 ]
 
 // Alto común de los controles de la barra
@@ -71,7 +71,7 @@ function AdminProductFilters({
       {/* Buscador: ocupa el espacio que sobre */}
       <label
         htmlFor={`${baseId}-search`}
-        className={`${controlClass} flex min-w-0 flex-[1_1_260px] items-center gap-2 border-[#e2e1dc] bg-white px-3 text-[#8b8a84] focus-within:border-admin-accent focus-within:ring-4 focus-within:ring-admin-accent/10`}
+        className={`${controlClass} flex min-w-0 flex-[1_1_260px] items-center gap-2 border-admin-gray-200 bg-admin-surface px-3 text-admin-gray-500 focus-within:border-admin-accent focus-within:ring-4 focus-within:ring-admin-accent/10`}
       >
         <Search size={16} strokeWidth={1.75} aria-hidden="true" className="shrink-0" />
         <span className="sr-only">Buscar productos</span>
@@ -81,7 +81,7 @@ function AdminProductFilters({
           value={searchInput}
           onChange={(e) => handleSearchInput(e.target.value)}
           placeholder="Buscar por nombre"
-          className="min-w-0 flex-1 border-0 bg-transparent text-sm text-admin-ink placeholder:text-[#8b8a84] focus:outline-none [&::-webkit-search-cancel-button]:hidden"
+          className="min-w-0 flex-1 border-0 bg-transparent text-sm text-admin-ink placeholder:text-admin-gray-500 focus:outline-none [&::-webkit-search-cancel-button]:hidden"
         />
         {searchInput !== '' && (
           <button
@@ -96,7 +96,7 @@ function AdminProductFilters({
       </label>
 
       <div className="flex max-w-full gap-1.5 overflow-x-auto pb-0.5 [scrollbar-width:none]">
-        {/* Categoría: cuando hay una elegida, se pinta como filtro activo y muestra su "×" */}
+        {/* Categoría: mantiene su color al elegir una; solo aparece la "×" para quitar el filtro */}
         <div className="relative shrink-0">
           <label htmlFor={`${baseId}-category`} className="sr-only">
             Categoría
@@ -105,10 +105,8 @@ function AdminProductFilters({
             id={`${baseId}-category`}
             value={categoryId ?? ''}
             onChange={(e) => onCategoryChange(e.target.value === '' ? null : Number(e.target.value))}
-            className={`${controlClass} max-w-56 cursor-pointer appearance-none truncate pl-3 text-[13px] font-medium focus:outline-none focus-visible:ring-4 focus-visible:ring-admin-accent/10 ${
-              hasCategory
-                ? 'border-admin-ink bg-admin-ink pr-14 text-white'
-                : 'border-[#e2e1dc] bg-white pr-8 text-[#3d3c38] hover:border-[#cbcac4]'
+            className={`${controlClass} max-w-56 cursor-pointer appearance-none truncate border-admin-gray-200 bg-admin-surface pl-3 text-[13px] font-medium text-admin-gray-700 hover:border-admin-gray-300 focus:outline-none focus-visible:ring-4 focus-visible:ring-admin-accent/10 ${
+              hasCategory ? 'pr-14' : 'pr-8'
             }`}
           >
             <option value="">Todas las categorías</option>
@@ -129,7 +127,7 @@ function AdminProductFilters({
               onClick={() => onCategoryChange(null)}
               aria-label="Quitar filtro de categoría"
               title="Quitar filtro"
-              className="absolute right-7 top-1/2 flex size-6 -translate-y-1/2 items-center justify-center rounded-md text-white/80 hover:bg-white/15 hover:text-white"
+              className="absolute right-7 top-1/2 flex size-6 -translate-y-1/2 items-center justify-center rounded-md text-admin-gray-500 hover:bg-admin-hover hover:text-admin-ink"
             >
               <X size={13} strokeWidth={2} aria-hidden="true" />
             </button>
@@ -138,9 +136,7 @@ function AdminProductFilters({
             size={14}
             strokeWidth={2}
             aria-hidden="true"
-            className={`pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 ${
-              hasCategory ? 'text-white/80' : 'text-[#8b8a84]'
-            }`}
+            className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-admin-gray-500"
           />
         </div>
 
@@ -158,14 +154,14 @@ function AdminProductFilters({
                 onClick={() => onStatusChange(value)}
                 className={`${controlClass} flex shrink-0 items-center gap-1.5 whitespace-nowrap px-3 text-[13px] font-medium ${
                   isActive
-                    ? 'border-admin-ink bg-admin-ink text-white'
-                    : 'border-[#e2e1dc] bg-white text-[#3d3c38] hover:border-[#cbcac4]'
+                    ? 'border-admin-ink bg-admin-ink text-admin-on-ink'
+                    : 'border-admin-gray-200 bg-admin-surface text-admin-gray-700 hover:border-admin-gray-300'
                 }`}
               >
                 {dot && <span aria-hidden="true" className={`size-[7px] rounded-full ${dot}`} />}
                 {label}
                 {count !== undefined && (
-                  <span className={`tabular-nums ${isActive ? 'text-[#c9c8c2]' : 'text-[#9a9993]'}`}>{count}</span>
+                  <span className={`tabular-nums ${isActive ? 'text-admin-gray-300' : 'text-admin-gray-400'}`}>{count}</span>
                 )}
               </button>
             )

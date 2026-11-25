@@ -8,6 +8,9 @@ import './index.css'
 import { queryClient } from './api/queryClient'
 import { AuthProvider } from './features/auth/context/AuthProvider'
 import { router } from './routes/router'
+import { loadAnalytics } from './config/analytics'
+
+loadAnalytics()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

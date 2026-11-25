@@ -57,7 +57,7 @@ function HomeCategorySelect({
         size={15}
         strokeWidth={1.75}
         aria-hidden="true"
-        className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[#8b8a84]"
+        className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-admin-gray-500"
       />
     </div>
   )

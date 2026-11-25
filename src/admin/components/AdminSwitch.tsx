@@ -23,7 +23,7 @@ function AdminSwitch({ checked, disabled = false, label, size = 'md', tone = 'su
       disabled={disabled}
       onClick={onChange}
       className={`relative inline-flex ${track} shrink-0 items-center rounded-full transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${
-        checked ? (tone === 'ink' ? 'bg-admin-ink' : 'bg-admin-success') : tone === 'ink' ? 'bg-[#d9d8d2] hover:bg-[#cbcac4]' : 'bg-ink/15 hover:bg-ink/25'
+        checked ? (tone === 'ink' ? 'bg-admin-switch-on' : 'bg-admin-success') : tone === 'ink' ? 'bg-admin-gray-200 hover:bg-admin-gray-300' : 'bg-admin-text/15 hover:bg-admin-text/25'
       }`}
     >
       <span

@@ -13,7 +13,7 @@ function AdminPlaceholderPage({ title }: AdminPlaceholderPageProps) {
       <title>{`${title} | Admin ${SITE_NAME}`}</title>
       <AdminPageHeader title={title} />
       <AdminCard>
-        <p className="text-sm text-ink-muted">Esta sección está en construcción.</p>
+        <p className="text-sm text-admin-muted">Esta sección está en construcción.</p>
       </AdminCard>
     </>
   )

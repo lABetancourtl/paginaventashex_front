@@ -41,11 +41,11 @@ function AdminActionMenu({ label, items }: AdminActionMenuProps) {
           const { label: itemLabel, icon: Icon, onClick, to, danger, disabled } = item
           const content = (
             <>
-              <Icon size={15} strokeWidth={1.75} aria-hidden="true" className={danger ? '' : 'text-[#6b6a65]'} />
+              <Icon size={15} strokeWidth={1.75} aria-hidden="true" className={danger ? '' : 'text-admin-gray-600'} />
               {itemLabel}
             </>
           )
-          const color = danger ? 'text-danger!' : ''
+          const color = danger ? 'text-admin-danger!' : ''
 
           return (
             <MenuItem key={itemLabel} disabled={disabled}>

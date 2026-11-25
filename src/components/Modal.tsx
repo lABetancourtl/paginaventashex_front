@@ -11,6 +11,7 @@ interface ModalProps {
   size?: ModalSize
   showCloseButton?: boolean
   topBar?: ReactNode // Barra superior, solo en celular
+  className?: string // Clases extra del diálogo
   children: ReactNode
 }
 
@@ -50,6 +51,7 @@ function Modal({
   size = 'default',
   showCloseButton = true,
   topBar,
+  className = '',
   children,
 }: ModalProps) {
   const dialogRef = useRef<HTMLDialogElement>(null)
@@ -91,6 +93,7 @@ function Modal({
         'p-0 text-ink',
         'backdrop:bg-surface/40 backdrop:backdrop-blur-md',
         dialogSizeClasses[size],
+        className,
       ].join(' ')}
     >
       <div className={layoutClasses[size]}>

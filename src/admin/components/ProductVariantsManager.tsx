@@ -21,7 +21,7 @@ export function ColorDot({ hex, size = 'size-5' }: { hex: string | null; size?: 
   return (
     <span
       aria-hidden="true"
-      className={`${size} shrink-0 rounded-full ring-1 ring-black/10 ${hex ? '' : 'border border-dashed border-ink-muted/50'}`}
+      className={`${size} shrink-0 rounded-full ring-1 ring-black/10 ${hex ? '' : 'border border-dashed border-admin-muted/50'}`}
       style={hex ? { backgroundColor: hex } : undefined}
     />
   )
@@ -76,8 +76,8 @@ function ProductVariantsManager({ productId, variants }: ProductVariantsManagerP
   const totalStock = variants.filter((v) => v.isActive).reduce((sum, v) => sum + v.stock, 0)
 
   const stockOf = (variant: AdminProductVariant) => {
-    if (variant.stock <= 0) return { note: 'Agotado', ink: 'text-[#b42318]' }
-    if (variant.stock <= LOW_STOCK) return { note: 'Stock bajo', ink: 'text-[#8a5a00]' }
+    if (variant.stock <= 0) return { note: 'Agotado', ink: 'text-admin-danger' }
+    if (variant.stock <= LOW_STOCK) return { note: 'Stock bajo', ink: 'text-admin-warning-ink' }
     return { note: '', ink: 'text-admin-ink' }
   }
 
@@ -97,7 +97,7 @@ function ProductVariantsManager({ productId, variants }: ProductVariantsManagerP
       <div className="flex flex-wrap items-center gap-x-2.5 gap-y-2 px-5 pb-3.5 pt-4">
         <div className="min-w-0 flex-[1_1_200px]">
           <h2 className="text-[15px] font-semibold">Variantes</h2>
-          <p className="mt-0.5 text-[13px] text-[#6b6a65]">Cada combinación de talla y color tiene su SKU.</p>
+          <p className="mt-0.5 text-[13px] text-admin-gray-600">Cada combinación de talla y color tiene su SKU.</p>
         </div>
         <span className={adminCountChipClass}>Stock total: {totalStock}</span>
         {/* Pendiente: se conectará a la gestión de stock cuando exista en el backend */}
@@ -109,8 +109,8 @@ function ProductVariantsManager({ productId, variants }: ProductVariantsManagerP
 
       {/* Guía para convertir un producto simple en uno con tallas o colores */}
       {rules.isSimple && (
-        <div className="mx-5 mb-3.5 flex gap-2.5 rounded-[10px] bg-admin-bg px-3 py-2.5 text-xs text-[#4a4945]">
-          <Info size={15} strokeWidth={1.75} aria-hidden="true" className="mt-px shrink-0 text-[#6b6a65]" />
+        <div className="mx-5 mb-3.5 flex gap-2.5 rounded-[10px] bg-admin-bg px-3 py-2.5 text-xs text-admin-gray-700">
+          <Info size={15} strokeWidth={1.75} aria-hidden="true" className="mt-px shrink-0 text-admin-gray-600" />
           <p>
             Este producto tiene una sola variante, sin talla ni color. Para venderlo por tallas o colores,{' '}
             <strong className="font-semibold text-admin-ink">edita esta variante</strong> y asígnale su primera talla y
@@ -123,7 +123,7 @@ function ProductVariantsManager({ productId, variants }: ProductVariantsManagerP
       <div role="table" aria-label="Variantes" className="hidden md:block">
         <div
           role="row"
-          className={`grid ${gridCols} items-center gap-4 border-t border-admin-row-line px-5 py-2 text-xs font-medium text-[#8b8a84]`}
+          className={`grid ${gridCols} items-center gap-4 border-t border-admin-row-line px-5 py-2 text-xs font-medium text-admin-gray-500`}
         >
           <span role="columnheader">Variante</span>
           <span role="columnheader">SKU</span>
@@ -148,11 +148,11 @@ function ProductVariantsManager({ productId, variants }: ProductVariantsManagerP
                 ) : (
                   <span aria-hidden="true" className="size-4 shrink-0" />
                 )}
-                <span className={`truncate text-sm font-medium ${variant.isActive ? 'text-admin-ink' : 'text-[#8b8a84]'}`}>
+                <span className={`truncate text-sm font-medium ${variant.isActive ? 'text-admin-ink' : 'text-admin-gray-500'}`}>
                   {label}
                 </span>
               </div>
-              <span role="cell" className="truncate font-mono text-xs text-[#6b6a65]">
+              <span role="cell" className="truncate font-mono text-xs text-admin-gray-600">
                 {variant.sku}
               </span>
               <div role="cell" className="flex flex-col gap-0.5 text-sm">
@@ -182,8 +182,8 @@ function ProductVariantsManager({ productId, variants }: ProductVariantsManagerP
               <div className="flex items-center gap-2.5">
                 {variant.colorId !== null && <ColorDot hex={variant.colorHexCode} size="size-4" />}
                 <div className="min-w-0 flex-1">
-                  <p className={`text-sm font-medium ${variant.isActive ? 'text-admin-ink' : 'text-[#8b8a84]'}`}>{label}</p>
-                  <p className="truncate font-mono text-[11px] text-[#8b8a84]">{variant.sku}</p>
+                  <p className={`text-sm font-medium ${variant.isActive ? 'text-admin-ink' : 'text-admin-gray-500'}`}>{label}</p>
+                  <p className="truncate font-mono text-[11px] text-admin-gray-500">{variant.sku}</p>
                 </div>
                 <div className="flex size-11 items-center justify-center">{switchOf(variant, label)}</div>
               </div>
@@ -201,7 +201,7 @@ function ProductVariantsManager({ productId, variants }: ProductVariantsManagerP
       </ul>
 
       {variants.length === 0 && (
-        <p className="border-t border-admin-row-line px-5 py-7 text-center text-sm text-[#6b6a65]">
+        <p className="border-t border-admin-row-line px-5 py-7 text-center text-sm text-admin-gray-600">
           Sin variantes, el producto no se puede comprar. Agrega al menos una.
         </p>
       )}
@@ -214,13 +214,13 @@ function ProductVariantsManager({ productId, variants }: ProductVariantsManagerP
           </button>
         )}
         {setStatus.error ? (
-          <p role="alert" className="text-sm text-danger">
+          <p role="alert" className="text-sm text-admin-danger">
             {setStatus.error.message}
           </p>
         ) : (
           !rules.canAdd &&
           !rules.isSimple && (
-            <p className="text-xs text-[#8b8a84]">
+            <p className="text-xs text-admin-gray-500">
               Las variantes activas no usan talla ni color, así que no se pueden agregar más.
             </p>
           )

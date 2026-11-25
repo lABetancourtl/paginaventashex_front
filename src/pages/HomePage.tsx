@@ -1,6 +1,8 @@
 import { SITE_NAME } from '../config/site'
 import { useHomePage } from '../features/home/hooks/useHomePage'
 import HomeSections from '../features/home/components/HomeSections'
+import HomeIntro from '../features/home/components/HomeIntro'
+import { isHomeIntroSection } from '../features/home/intro'
 
 // Esqueleto mientras llega GET /api/home: es lo primero que ve cada visitante
 function HomeSkeleton() {
@@ -37,22 +39,27 @@ function HomeMessage({ title, text }: { title: string; text: string }) {
 function HomePage() {
   const { data, isPending, error } = useHomePage()
 
+  // La sección reservada no es un bloque: su foto es la de la animación de entrada
+  const introUrl = data?.sections.find(isHomeIntroSection)?.items[0]?.url
+  const sections = data?.sections.filter((section) => !isHomeIntroSection(section)) ?? []
+
   let content
   if (isPending) {
     content = <HomeSkeleton />
   } else if (error) {
     content = <HomeMessage title={SITE_NAME} text="No pudimos cargar el inicio. Elige una categoría en el menú." />
-  } else if (data.sections.length === 0) {
+  } else if (sections.length === 0) {
     // La página aún no está configurada desde el panel
     content = <HomeMessage title={SITE_NAME} text="Elige una categoría en el menú para ver los productos." />
   } else {
-    content = <HomeSections sections={data.sections} />
+    content = <HomeSections sections={sections} />
   }
 
   return (
     <>
       <title>{SITE_NAME}</title>
       <h1 className="sr-only">{SITE_NAME}</h1>
+      {introUrl && <HomeIntro imageUrl={introUrl} />}
       <div className="pb-14 pt-2 md:pt-6">{content}</div>
     </>
   )

@@ -16,13 +16,13 @@ function AdminCard({ id, title, description, actions, className = '', flush = fa
   return (
     <section
       id={id}
-      className={`scroll-mt-24 rounded-2xl border border-admin-line bg-white shadow-[0_1px_2px_rgb(16_24_40/0.04)] ${className}`}
+      className={`scroll-mt-24 rounded-2xl border border-admin-line bg-admin-surface shadow-[0_1px_2px_rgb(16_24_40/0.04)] ${className}`}
     >
       {hasHeader && (
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-admin-line px-5 py-4">
           <div className="min-w-0">
-            {title !== undefined && <h2 className="text-[15px] font-semibold text-ink">{title}</h2>}
-            {description && <p className="mt-0.5 text-xs text-ink-muted">{description}</p>}
+            {title !== undefined && <h2 className="text-[15px] font-semibold text-admin-text">{title}</h2>}
+            {description && <p className="mt-0.5 text-xs text-admin-muted">{description}</p>}
           </div>
           {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
         </div>
