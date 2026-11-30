@@ -1,6 +1,8 @@
 import axios from 'axios'
 import type { ApiResponse } from '../types/api'
+import type { AxiosRequestConfig } from 'axios'
 import { loadSession } from '../features/auth/services/authStorage' // NUEVO
+import { loadCartToken } from '../features/cart/services/cartTokenStorage'
 
 // ─── Error propio de la aplicación ───────────────────────────
 export class ApiRequestError extends Error {
@@ -89,10 +91,19 @@ http.interceptors.request.use((config) => {
 
   if (session) {
     config.headers.Authorization = `Bearer ${session.token}`
+  } else if (isCartUrl(config.url)) {
+    // Invitado: el carrito se identifica con su token. Con sesión no se envía
+    // (salvo en /cart/merge, que lo pone explícitamente)
+    const cartToken = loadCartToken()
+    if (cartToken) config.headers['X-Cart-Token'] = cartToken
   }
 
   return config
 })
+
+function isCartUrl(url: string | undefined): boolean {
+  return url === '/cart' || url?.startsWith('/cart/') === true
+}
 
 // ─── Interceptor de respuesta (MODIFICADO) ───────────────────
 // ─── Interceptor de respuesta ────────────────────────────────
@@ -134,8 +145,8 @@ export async function apiGet<T>(url: string, params?: object): Promise<T> {
 }
 
 // ─── Helper para peticiones POST ─────────────────────────────
-export async function apiPost<T>(url: string, data?: unknown): Promise<T> {
-  const response = await http.post<ApiResponse<T>>(url, data)
+export async function apiPost<T>(url: string, data?: unknown, config?: AxiosRequestConfig): Promise<T> {
+  const response = await http.post<ApiResponse<T>>(url, data, config)
   return unwrap(response.data)
 }
 

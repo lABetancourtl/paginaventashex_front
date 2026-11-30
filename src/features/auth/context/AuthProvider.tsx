@@ -5,6 +5,9 @@ import { AuthContext } from './AuthContext'
 import { clearSession, loadSession, saveSession } from '../services/authStorage'
 import { setUnauthorizedHandler } from '../../../api/client'
 import type { AuthSession } from '../types'
+import { cartKeys, cartOwner } from '../../cart/queryKeys'
+import { getCart, mergeGuestCart } from '../../cart/services/cartService'
+import { loadCartToken } from '../../cart/services/cartTokenStorage'
 
 interface AuthProviderProps {
   children: ReactNode
@@ -18,6 +21,25 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const login = (newSession: AuthSession) => {
     queryClient.clear() // NUEVO: sin datos de una sesión anterior
     saveSession(newSession)
+
+    // Si navegaba como invitado con bolsa, sus productos pasan a la cuenta.
+    // Se pide ANTES de cambiar la sesión: el carrito del header se engancha a esta
+    // misma petición en vez de pedir el carrito de la cuenta sin fusionar
+    if (loadCartToken()) {
+      void queryClient.prefetchQuery({
+        queryKey: cartKeys.detail(cartOwner(newSession.email)),
+        queryFn: async () => {
+          try {
+            const merged = await mergeGuestCart()
+            if (merged) return merged
+          } catch {
+            // Si la fusión falla, el usuario igual entra con el carrito de su cuenta
+          }
+          return getCart()
+        },
+      })
+    }
+
     setSession(newSession)
     setIsLoginOpen(false)
   }

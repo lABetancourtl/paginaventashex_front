@@ -5,7 +5,8 @@ import { SITE_NAME } from '../../config/site'
 import { useAdminCategoryTree } from '../../features/catalog/hooks/useAdminCategoryTree'
 import { useAdminProducts } from '../../features/catalog/hooks/useAdminProducts'
 import { useSetProductStatus } from '../../features/catalog/hooks/useProductMutations'
-import type { AdminCategoryNode, Product } from '../../features/catalog/types'
+import type { Product } from '../../features/catalog/types'
+import { expandCategoryIds, parseCategoryIds } from '../categoryFilter'
 import AdminPageHeader from '../components/AdminPageHeader'
 import AdminConfirmDialog from '../components/AdminConfirmDialog'
 import AdminPagination from '../components/AdminPagination'
@@ -23,15 +24,6 @@ function parseStatus(value: string | null): StatusFilter {
   return value === 'activos' || value === 'inactivos' ? value : 'todos'
 }
 
-// Una principal incluye a sus subcategorías; una subcategoría, solo a ella
-function getCategoryIds(tree: AdminCategoryNode[], id: number): number[] {
-  for (const root of tree) {
-    if (root.id === id) return [root.id, ...root.children.map((child) => child.id)]
-    if (root.children.some((child) => child.id === id)) return [id]
-  }
-  return [id]
-}
-
 const primaryButtonClass =
   'inline-flex h-[38px] items-center justify-center gap-2 whitespace-nowrap rounded-[9px] bg-admin-accent pl-3.5 pr-4 text-sm font-medium text-white transition-colors hover:bg-admin-accent-hover'
 
@@ -44,8 +36,7 @@ function AdminProductsPage() {
 
   // ─── Filtros leídos de la URL ─────────────────────────────
   const search = searchParams.get('q') ?? ''
-  const categoryParam = Number(searchParams.get('categoria'))
-  const categoryId = Number.isInteger(categoryParam) && categoryParam > 0 ? categoryParam : null
+  const selectedCategoryIds = parseCategoryIds(searchParams.get('categorias'))
   const status = parseStatus(searchParams.get('estado'))
   const page = parsePage(searchParams.get('page'))
 
@@ -53,8 +44,8 @@ function AdminProductsPage() {
 
   // Si hay filtro de categoría, esperamos el árbol para saber qué ids enviar
   const categoryIds =
-    categoryId !== null && categories.data ? getCategoryIds(categories.data, categoryId) : undefined
-  const canSearch = categoryId === null || categories.data !== undefined
+    selectedCategoryIds.length > 0 && categories.data ? expandCategoryIds(categories.data, selectedCategoryIds) : undefined
+  const canSearch = selectedCategoryIds.length === 0 || categories.data !== undefined
 
   const baseFilters = { search: search || undefined, categoryIds }
   const products = useAdminProducts(
@@ -141,10 +132,10 @@ function AdminProductsPage() {
 
   const isUpdating = (id: number) => setStatus.isPending && setStatus.variables?.id === id
 
-  const clearFilters = () => updateParams({ q: null, categoria: null, estado: null })
+  const clearFilters = () => updateParams({ q: null, categorias: null, estado: null })
 
   // ─── Contenido según el estado ────────────────────────────
-  const hasFilters = search !== '' || categoryId !== null || status !== 'todos'
+  const hasFilters = search !== '' || selectedCategoryIds.length > 0 || status !== 'todos'
 
   let content
   if (products.isPending) {
@@ -235,12 +226,12 @@ function AdminProductsPage() {
       <div className="flex flex-col gap-4">
         <AdminProductFilters
           search={search}
-          categoryId={categoryId}
+          categoryIds={selectedCategoryIds}
           status={status}
           categories={categories.data ?? []}
           counts={counts}
           onSearchChange={(value) => updateParams({ q: value }, true)}
-          onCategoryChange={(id) => updateParams({ categoria: id === null ? null : String(id) })}
+          onCategoryChange={(ids) => updateParams({ categorias: ids.length > 0 ? ids.join(',') : null })}
           onStatusChange={(value) => updateParams({ estado: value === 'todos' ? null : value })}
         />
 

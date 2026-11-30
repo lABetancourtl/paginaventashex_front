@@ -20,6 +20,7 @@ import {
 } from '../services/homeService'
 import { homeKeys } from '../queryKeys'
 import type { UpdateHomeSectionRequest } from '../types'
+import type { MobileAspect } from '../mobileAspect'
 
 const byOrder = <T extends { displayOrder: number }>(list: T[]) =>
   [...list].sort((a, b) => a.displayOrder - b.displayOrder)
@@ -180,8 +181,17 @@ export function useDeleteHomeItem(sectionId: number) {
 export function useSetHomeItemMobile(sectionId: number) {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: ({ itemId, file, onProgress }: { itemId: number; file: File; onProgress?: (percent: number) => void }) =>
-      setHomeItemMobile(sectionId, itemId, file, onProgress),
+    mutationFn: ({
+      itemId,
+      file,
+      aspect,
+      onProgress,
+    }: {
+      itemId: number
+      file: File
+      aspect: MobileAspect
+      onProgress?: (percent: number) => void
+    }) => setHomeItemMobile(sectionId, itemId, file, aspect, onProgress),
     onSuccess: () => invalidateHome(queryClient),
   })
 }

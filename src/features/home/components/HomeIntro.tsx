@@ -16,6 +16,28 @@ const WORD = 'TISORO'
 // index.css): ese regreso termina a los ~1,1 s. La vuelta a la foto espera a que acabe
 const LOGO_THRESHOLD_PX = 30 // El mismo umbral de BrandLogo
 const LOGO_SETTLE_MS = 1150
+// La animación sale una vez por pestaña: ya vista, volver al inicio abre la página normal.
+// sessionStorage dura mientras la pestaña esté abierta (también al recargar)
+const INTRO_SEEN_KEY = 'tisoro:intro-seen'
+
+function wasIntroSeen(): boolean {
+  try {
+    return sessionStorage.getItem(INTRO_SEEN_KEY) === '1'
+  } catch {
+    return false // Sin acceso (ej: modo privado): sale siempre, como antes
+  }
+}
+
+function markIntroSeen() {
+  try {
+    sessionStorage.setItem(INTRO_SEEN_KEY, '1')
+  } catch {
+    // Sin acceso: no se recuerda
+  }
+}
+
+// Pausa entre eventos de rueda que separa un gesto de scroll del siguiente
+const GESTURE_GAP_MS = 200
 
 // Colores de la animación
 const INK: Rgb = [34, 60, 63] // Letras oscuras sobre el fondo claro
@@ -92,7 +114,8 @@ function HomeIntro({ imageUrl }: HomeIntroProps) {
 
 function HomeIntroPlayer({ imageUrl }: HomeIntroProps) {
   // p: avance de la animación (0 = foto, 1 = página normal)
-  const [p, setP] = useState(() => (window.scrollY > 4 ? 1 : 0))
+  // Empieza terminada si la página ya bajó o si la animación ya se vio en esta pestaña
+  const [p, setP] = useState(() => (window.scrollY > 4 || wasIntroSeen() ? 1 : 0))
   const [dir, setDir] = useState<1 | -1>(1)
   const [size, setSize] = useState({ w: window.innerWidth, h: window.innerHeight })
   const [logo, setLogo] = useState<LogoTarget>(measureLogo)
@@ -102,7 +125,7 @@ function HomeIntroPlayer({ imageUrl }: HomeIntroProps) {
   const animRef = useRef<number | null>(null)
   const lockUntilRef = useRef(0)
   const logoSettleAtRef = useRef(0) // Hasta cuándo dura el regreso del logo del header
-  const reverseTimerRef = useRef<number | null>(null) // Vuelta a la foto en espera
+  const gestureStartRef = useRef(0) // Cuándo empezó el gesto de scroll actual (rueda o trackpad)
 
   const visible = p < 1
 
@@ -116,6 +139,8 @@ function HomeIntroPlayer({ imageUrl }: HomeIntroProps) {
     const setProgress = (value: number) => {
       pRef.current = value
       setP(value)
+      // Terminada (o saltada moviendo la página): ya cuenta como vista
+      if (value >= 1) markIntroSeen()
     }
 
     const play = (direction: 1 | -1) => {
@@ -146,17 +171,19 @@ function HomeIntroPlayer({ imageUrl }: HomeIntroProps) {
       animRef.current = requestAnimationFrame(step)
     }
 
-    // Un clic durante la animación la termina de una vez
-    const skip = () => {
-      if (animRef.current === null) return
-      cancelAnimationFrame(animRef.current)
-      animRef.current = null
-      setProgress(1)
-      lockUntilRef.current = 0
+    // Clic izquierdo: con la foto quieta arriba del todo, inicia la animación (como un scroll).
+    // Durante la animación no hace nada: la animación sigue hasta el final
+    const onClick = (e: MouseEvent) => {
+      if (e.button !== 0 || animRef.current !== null) return
+      // Los clics en enlaces y botones (ej: el header) hacen lo suyo, no inician la animación
+      const target = e.target instanceof Element ? e.target : null
+      if (target?.closest('a, button, input, select, textarea, label, [role="button"]')) return
+      if (window.scrollY < 4 && pRef.current < 1) play(1)
     }
 
     // Intención de bajar (1) o subir (-1): solo cuenta arriba del todo
-    const intent = (direction: 1 | -1, e: Event) => {
+    // gestureStart: cuándo empezó el gesto que produce este evento
+    const intent = (direction: 1 | -1, e: Event, gestureStart: number) => {
       if (animRef.current !== null) {
         if (e.cancelable) e.preventDefault()
         return
@@ -171,27 +198,28 @@ function HomeIntroPlayer({ imageUrl }: HomeIntroProps) {
         play(1)
       } else if (direction < 0 && pRef.current > 0) {
         if (e.cancelable) e.preventDefault()
-        const wait = logoSettleAtRef.current - performance.now()
-        if (wait <= 0) {
-          play(-1)
-        } else if (reverseTimerRef.current === null) {
-          // El logo del header aún está volviendo al nombre: la vuelta sale al terminar
-          reverseTimerRef.current = window.setTimeout(() => {
-            reverseTimerRef.current = null
-            if (window.scrollY < 4) play(-1)
-          }, wait)
-        }
+        // Solo cuenta un gesto que empezó después de que el logo del header volvió al nombre:
+        // el scroll que siguió de antes (o su inercia) se ignora, no queda en espera
+        if (gestureStart >= logoSettleAtRef.current) play(-1)
       }
     }
 
+    // Eventos de rueda seguidos (sin una pausa de GESTURE_GAP_MS) son el mismo gesto
+    let lastWheelAt = 0
     const onWheel = (e: WheelEvent) => {
-      if (Math.abs(e.deltaY) > 2) intent(e.deltaY > 0 ? 1 : -1, e)
+      const now = performance.now()
+      if (now - lastWheelAt > GESTURE_GAP_MS) gestureStartRef.current = now
+      lastWheelAt = now
+      if (Math.abs(e.deltaY) > 2) intent(e.deltaY > 0 ? 1 : -1, e, gestureStartRef.current)
     }
     const onKey = (e: KeyboardEvent) => {
       if (e.altKey || e.ctrlKey || e.metaKey || isEditable(e.target)) return
       const down = ['ArrowDown', 'PageDown', ' '].includes(e.key)
       const up = ['ArrowUp', 'PageUp'].includes(e.key)
-      if (down || up) intent(down ? 1 : -1, e)
+      if (!down && !up) return
+      // Cada pulsación es un gesto nuevo; mantener la tecla sigue siendo el mismo
+      if (!e.repeat) gestureStartRef.current = performance.now()
+      intent(down ? 1 : -1, e, gestureStartRef.current)
     }
     // La barra de scroll sigue visible (sin overflow: hidden, que dejaría su espacio en blanco).
     // Si la página se mueve igual (ej: arrastrando la barra o al restaurar el scroll al volver):
@@ -204,11 +232,6 @@ function HomeIntroPlayer({ imageUrl }: HomeIntroProps) {
         logoSettleAtRef.current = performance.now() + LOGO_SETTLE_MS
       }
       lastY = y
-      // Si vuelve a bajar, se cancela la vuelta en espera
-      if (y >= 4 && reverseTimerRef.current !== null) {
-        clearTimeout(reverseTimerRef.current)
-        reverseTimerRef.current = null
-      }
       if (y <= 4 || pRef.current >= 1) return
       if (animRef.current !== null) window.scrollTo(0, 0)
       else setProgress(1)
@@ -220,17 +243,15 @@ function HomeIntroPlayer({ imageUrl }: HomeIntroProps) {
 
     window.addEventListener('wheel', onWheel, { passive: false })
     window.addEventListener('keydown', onKey)
-    window.addEventListener('click', skip)
+    window.addEventListener('click', onClick)
     window.addEventListener('scroll', onScroll, { passive: true })
     window.addEventListener('resize', onResize)
     return () => {
       window.removeEventListener('wheel', onWheel)
       window.removeEventListener('keydown', onKey)
-      window.removeEventListener('click', skip)
+      window.removeEventListener('click', onClick)
       window.removeEventListener('scroll', onScroll)
       window.removeEventListener('resize', onResize)
-      if (reverseTimerRef.current !== null) clearTimeout(reverseTimerRef.current)
-      reverseTimerRef.current = null
       if (animRef.current !== null) cancelAnimationFrame(animRef.current)
       animRef.current = null
     }
@@ -260,7 +281,6 @@ function HomeIntroPlayer({ imageUrl }: HomeIntroProps) {
   const [fishX2, fishY2] = fishPath(Math.min(1, fishT + 0.01))
   const fishAngle = (Math.atan2(fishY2 - fishY, (fishX2 - fishX) * 0.038 + 1e-6) * 180) / Math.PI
   const fishOpacity = fishT > 0 && fishT < 1 ? Math.min(1, Math.min(fishT, 1 - fishT) * 10) : 0
-  const fishBehind = Math.sin(fishT * Math.PI * 2.5 + 0.4) <= 0
   const fishTail = 0.72 + 0.28 * Math.sin(fishT * Math.PI * 26)
 
   const photoOpacity = 1 - easeInOutCubic(seg(0.02, 0.42))
@@ -321,12 +341,25 @@ function HomeIntroPlayer({ imageUrl }: HomeIntroProps) {
           <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(14,32,34,.28)_0%,rgba(14,32,34,0)_22%,rgba(14,32,34,0)_55%,rgba(14,32,34,.38)_100%)]" />
         </div>
 
+        {/* Abajo al centro, con flechas que bajan y suben levemente */}
         <div
-          className="absolute bottom-[30px] right-10 flex items-center gap-3 text-xs font-medium tracking-[.14em] text-white"
+          className="absolute bottom-[30px] left-1/2 flex -translate-x-1/2 flex-col items-center gap-2 text-xs font-medium tracking-[.14em] text-white"
           style={{ opacity: hintOpacity }}
         >
-          DESLIZA
-          <span className="h-px w-10 bg-white" />
+          {/* El padding compensa el espacio que el tracking deja tras la última letra */}
+          <span className="pl-[.14em]">DESLIZA</span>
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth={1.5}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className="size-[18px] animate-scroll-hint"
+          >
+            <path d="M6 7l6 6 6-6" />
+            <path d="M6 13l6 6 6-6" opacity={0.5} />
+          </svg>
         </div>
       </div>
 
@@ -359,16 +392,18 @@ function HomeIntroPlayer({ imageUrl }: HomeIntroProps) {
             </span>
           ))}
 
-          {/* Pez: nada entre las letras, por delante y por detrás */}
+          {/* Pez: nada entre las letras, siempre por detrás de ellas */}
           <div
             className="absolute top-1/2 h-[.22em] w-[.42em]"
             style={{
               left: `${fishX}%`,
-              zIndex: fishBehind ? 0 : 2,
+              zIndex: 0,
               opacity: fishOpacity,
               transform: `translate(-50%, -50%) translateY(${fishY}em) scaleX(${dir}) rotate(${
                 dir * Math.max(-28, Math.min(28, fishAngle))
-              }deg)`,
+              }deg) scale(.9)`,
+              // Un poco difuminado y más oscuro: se lee como si estuviera al fondo
+              filter: 'blur(.4px) brightness(.92)',
             }}
           >
             <div

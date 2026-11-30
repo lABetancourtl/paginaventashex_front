@@ -9,7 +9,7 @@ interface HomeSectionsProps {
 // Pinta los bloques en el orden recibido, eligiendo el componente por tipo
 function HomeSections({ sections }: HomeSectionsProps) {
   return (
-    <div className="flex flex-col gap-12 md:gap-14">
+    <div className="flex flex-col gap-8 md:gap-14">
       {sections.map((section, index) =>
         section.type === 'Banner' ? (
           section.items.length > 0 && <HomeBanner key={section.id} items={section.items} isFirst={index === 0} />

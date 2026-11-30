@@ -1,5 +1,6 @@
 import { useId, useRef, useState } from 'react'
 import type { KeyboardEvent } from 'react'
+import AccordionItem from '../../../components/AccordionItem'
 import { returnsInfo, shippingInfo } from '../../../config/storeInfo'
 
 const TABS = [
@@ -14,8 +15,39 @@ interface ProductInfoTabsProps {
   description: string | null
 }
 
-// Opciones en una fila arriba y, debajo, el contenido de la elegida.
-// Empieza en "Sobre el producto"
+// Contenido de cada opción: el mismo en las pestañas y en el acordeón
+function renderPanel(id: TabId, description: string | null) {
+  switch (id) {
+    case 'about':
+      return description ? (
+        <p className="whitespace-pre-line">{description}</p>
+      ) : (
+        <p>Pronto agregaremos más información sobre este producto.</p>
+      )
+    case 'shipping':
+      return (
+        <ul className="list-disc space-y-1.5 pl-5">
+          {shippingInfo.map((line) => (
+            <li key={line}>{line}</li>
+          ))}
+        </ul>
+      )
+    case 'returns':
+      return (
+        <div className="space-y-3">
+          {returnsInfo.map((item) => (
+            <p key={item.label}>
+              <strong className="font-semibold text-ink">{item.label}:</strong> {item.text}
+            </p>
+          ))}
+        </div>
+      )
+  }
+}
+
+// En el celular: una opción debajo de otra, con + para abrirla y − para cerrarla.
+// En pantallas más grandes: pestañas en una fila y, debajo, el contenido de la elegida.
+// En ambos empieza abierto "Sobre el producto"
 function ProductInfoTabs({ description }: ProductInfoTabsProps) {
   const baseId = useId()
   const [active, setActive] = useState<TabId>('about')
@@ -32,64 +64,53 @@ function ProductInfoTabs({ description }: ProductInfoTabsProps) {
 
   return (
     <div>
-      <div role="tablist" aria-label="Información del producto" className="flex flex-wrap gap-x-5 gap-y-2 border-b border-line-soft">
-        {TABS.map((tab, index) => {
-          const selected = tab.id === active
-          return (
-            <button
-              key={tab.id}
-              ref={(el) => {
-                tabRefs.current[index] = el
-              }}
-              type="button"
-              role="tab"
-              id={`${baseId}-tab-${tab.id}`}
-              aria-selected={selected}
-              aria-controls={`${baseId}-panel`}
-              tabIndex={selected ? 0 : -1}
-              onClick={() => setActive(tab.id)}
-              onKeyDown={(e) => handleKeyDown(e, index)}
-              // La elegida en negro con una línea debajo; las demás en gris
-              className={`-mb-px border-b-2 pb-2.5 text-xs font-bold uppercase tracking-wide transition-colors ${
-                selected ? 'border-ink text-ink' : 'border-transparent text-ink-muted hover:text-ink'
-              }`}
-            >
-              {tab.label}
-            </button>
-          )
-        })}
+      {/* Celular: acordeón, cada opción en su propia tarjeta */}
+      <div className="space-y-2 sm:hidden">
+        {TABS.map((tab) => (
+          <AccordionItem key={tab.id} title={tab.label} defaultOpen={tab.id === 'about'} variant="card">
+            {renderPanel(tab.id, description)}
+          </AccordionItem>
+        ))}
       </div>
 
-      <div
-        role="tabpanel"
-        id={`${baseId}-panel`}
-        aria-labelledby={`${baseId}-tab-${active}`}
-        className="mt-3.5 text-xs leading-relaxed text-ink/85"
-      >
-        {active === 'about' &&
-          (description ? (
-            <p className="whitespace-pre-line">{description}</p>
-          ) : (
-            <p>Pronto agregaremos más información sobre este producto.</p>
-          ))}
+      {/* Pantallas más grandes: pestañas */}
+      <div className="hidden sm:block">
+        <div role="tablist" aria-label="Información del producto" className="flex gap-x-5 border-b border-info-line">
+          {TABS.map((tab, index) => {
+            const selected = tab.id === active
+            return (
+              <button
+                key={tab.id}
+                ref={(el) => {
+                  tabRefs.current[index] = el
+                }}
+                type="button"
+                role="tab"
+                id={`${baseId}-tab-${tab.id}`}
+                aria-selected={selected}
+                aria-controls={`${baseId}-panel`}
+                tabIndex={selected ? 0 : -1}
+                onClick={() => setActive(tab.id)}
+                onKeyDown={(e) => handleKeyDown(e, index)}
+                // La elegida en el color del header con una línea debajo; las demás en gris
+                className={`-mb-px whitespace-nowrap border-b-2 pb-2.5 text-xs font-bold uppercase tracking-wide transition-colors ${
+                  selected ? 'border-header text-header' : 'border-transparent text-ink-muted hover:text-header'
+                }`}
+              >
+                {tab.label}
+              </button>
+            )
+          })}
+        </div>
 
-        {active === 'shipping' && (
-          <ul className="list-disc space-y-1.5 pl-5">
-            {shippingInfo.map((line) => (
-              <li key={line}>{line}</li>
-            ))}
-          </ul>
-        )}
-
-        {active === 'returns' && (
-          <div className="space-y-3">
-            {returnsInfo.map((item) => (
-              <p key={item.label}>
-                <strong className="font-semibold text-ink">{item.label}:</strong> {item.text}
-              </p>
-            ))}
-          </div>
-        )}
+        <div
+          role="tabpanel"
+          id={`${baseId}-panel`}
+          aria-labelledby={`${baseId}-tab-${active}`}
+          className="mt-3.5 text-xs leading-relaxed text-ink/85"
+        >
+          {renderPanel(active, description)}
+        </div>
       </div>
     </div>
   )

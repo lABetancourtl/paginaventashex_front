@@ -1,6 +1,7 @@
 import { useId, useState } from 'react'
+import { Link } from 'react-router'
 import type { FormEvent, ReactNode } from 'react'
-import { Check, Layers, Pencil } from 'lucide-react'
+import { ArrowUpRight, Check, Layers, Pencil } from 'lucide-react'
 import { useColors, useSizes } from '../../features/catalog/hooks/useAttributes'
 import { SIZE_GROUP_LABELS, SIZE_GROUP_VALUES } from '../../features/catalog/sizeGroups'
 import type { AdminProductVariant, SizeGroup, VariantRequest } from '../../features/catalog/types'
@@ -75,7 +76,7 @@ interface VariantFormProps {
   rules: VariantRules
   isSaving: boolean
   serverError: string | null
-  onSubmit: (request: VariantRequest) => void
+  onSubmit: (request: VariantRequest, initialStock: number) => void // initialStock solo aplica al crear
   onCancel: () => void
 }
 
@@ -94,7 +95,7 @@ function VariantForm({ state, rules, isSaving, serverError, onSubmit, onCancel }
   const [sizeId, setSizeId] = useState(current?.sizeId ? String(current.sizeId) : '')
   const [colorId, setColorId] = useState(current?.colorId ? String(current.colorId) : '')
   const [sku, setSku] = useState(current?.sku ?? '')
-  const [stock, setStock] = useState(current ? String(current.stock) : '')
+  const [stock, setStock] = useState('') // Solo al crear
   const [errors, setErrors] = useState<Record<string, string>>({})
 
   const showSize = attributesEditable && sizeMode !== 'hidden'
@@ -116,7 +117,7 @@ function VariantForm({ state, rules, isSaving, serverError, onSubmit, onCancel }
     if (showSize && sizeMode === 'required' && sizeId === '') next.size = 'Elige una talla.'
     if (showColor && colorMode === 'required' && colorId === '') next.color = 'Elige un color.'
     if (sku.trim() === '') next.sku = 'Escribe el SKU.'
-    if (stock === '') next.stock = 'Escribe las unidades (puede ser 0).'
+    if (!current && stock === '') next.stock = 'Escribe el stock inicial (puede ser 0).'
 
     setErrors(next)
     if (Object.keys(next).length > 0) return
@@ -126,8 +127,7 @@ function VariantForm({ state, rules, isSaving, serverError, onSubmit, onCancel }
       sizeId: attributesEditable ? (showSize && sizeId ? Number(sizeId) : null) : (current?.sizeId ?? null),
       colorId: attributesEditable ? (showColor && colorId ? Number(colorId) : null) : (current?.colorId ?? null),
       sku: sku.trim().toUpperCase(),
-      stock: Number(stock),
-    })
+    }, current ? 0 : Number(stock))
   }
 
   return (
@@ -256,20 +256,44 @@ function VariantForm({ state, rules, isSaving, serverError, onSubmit, onCancel }
               className={`${adminTextFieldClass} h-10 font-mono`}
             />
           </AdminField>
-          <AdminField look="neutral" id={`${baseId}-stock`} label="Unidades" required error={errors.stock}>
-            <AdminInputGroup look="neutral" suffix="und.">
-              <input
-                id={`${baseId}-stock`}
-                value={stock}
-                onChange={(e) => setStock(e.target.value.replace(/\D/g, ''))}
-                inputMode="numeric"
-                placeholder="0"
-                disabled={isSaving}
-                aria-invalid={errors.stock ? true : undefined}
-                className={`${adminTextFieldClass} h-10 pr-12 tabular-nums`}
-              />
-            </AdminInputGroup>
-          </AdminField>
+          {current ? (
+            // Al editar, el stock es de solo lectura: cambia con movimientos de inventario
+            <div>
+              <p className="mb-1.5 text-[13px] font-medium text-admin-ink">Stock</p>
+              <div className="flex h-10 items-center justify-between gap-2 rounded-[9px] border border-admin-gray-200 bg-admin-bg px-3">
+                <span className="text-sm font-semibold tabular-nums text-admin-ink">{current.stock} und.</span>
+                <Link
+                  to={`/admin/inventario?producto=${current.productId}`}
+                  className="inline-flex items-center gap-1 text-xs font-medium text-admin-accent hover:underline"
+                >
+                  Gestionar en Inventario
+                  <ArrowUpRight size={13} strokeWidth={2} aria-hidden="true" />
+                </Link>
+              </div>
+            </div>
+          ) : (
+            <AdminField
+              look="neutral"
+              id={`${baseId}-stock`}
+              label="Stock inicial"
+              required
+              error={errors.stock}
+              hint="Queda registrado como inventario inicial."
+            >
+              <AdminInputGroup look="neutral" suffix="und.">
+                <input
+                  id={`${baseId}-stock`}
+                  value={stock}
+                  onChange={(e) => setStock(e.target.value.replace(/\D/g, ''))}
+                  inputMode="numeric"
+                  placeholder="0"
+                  disabled={isSaving}
+                  aria-invalid={errors.stock ? true : undefined}
+                  className={`${adminTextFieldClass} h-10 pr-12 tabular-nums`}
+                />
+              </AdminInputGroup>
+            </AdminField>
+          )}
         </div>
 
         {serverError && (
@@ -297,7 +321,7 @@ interface VariantFormDialogProps {
   rules: VariantRules
   isSaving: boolean
   serverError: string | null
-  onSubmit: (request: VariantRequest) => void
+  onSubmit: (request: VariantRequest, initialStock: number) => void
   onClose: () => void
 }
 
@@ -309,7 +333,7 @@ function VariantFormDialog({ state, rules, isSaving, serverError, onSubmit, onCl
       open={state !== null}
       onClose={isSaving ? () => {} : onClose}
       title={isEdit ? 'Editar variante' : 'Nueva variante'}
-      description={isEdit ? state.variant.sku : 'Una combinación de talla y color con su propio stock.'}
+      description={isEdit ? state.variant.sku : 'Una combinación de talla y color con su propio SKU y stock.'}
       icon={isEdit ? Pencil : Layers}
       size="lg"
       look="neutral"

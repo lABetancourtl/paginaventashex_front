@@ -18,6 +18,7 @@ import { ApiRequestError } from '../../api/client'
 import { BANNER_IMAGE_TYPES, validateBannerMobileFile } from '../homeSections'
 import { useAdminToast } from '../toast/toastContext'
 import AdminSwitch from './AdminSwitch'
+import AdminUploadProgress from './AdminUploadProgress'
 import AdminConfirmDialog from './AdminConfirmDialog'
 import { adminPanelClass } from '../adminStyles'
 
@@ -39,6 +40,8 @@ function HomeIntroCard({ intro }: HomeIntroCardProps) {
 
   // "Subiendo… 40%", "Quitando…", etc.; null = sin tarea en curso
   const [status, setStatus] = useState<string | null>(null)
+  // Progreso de la subida de la foto; null = no se está subiendo
+  const [uploadPercent, setUploadPercent] = useState<number | null>(null)
   const [confirmRemove, setConfirmRemove] = useState(false)
   const busy = status !== null
 
@@ -68,7 +71,11 @@ function HomeIntroCard({ intro }: HomeIntroCardProps) {
         await deleteHomeItem(sectionId, item.id)
       }
       setStatus('Subiendo… 0%')
-      await uploadHomeItem(sectionId, file, null, (percent) => setStatus(`Subiendo… ${percent}%`))
+      setUploadPercent(0)
+      await uploadHomeItem(sectionId, file, null, (percent) => {
+        setUploadPercent(percent)
+        setStatus(percent < 100 ? `Subiendo… ${percent}%` : 'Procesando…')
+      })
       // Recién creado nace oculto: con la primera foto se publica
       if (!intro) await activateHomeSection(sectionId)
       toast({ message: item ? 'Imagen de la animación reemplazada.' : 'Animación de entrada publicada.' })
@@ -76,6 +83,7 @@ function HomeIntroCard({ intro }: HomeIntroCardProps) {
       toast({ tone: 'error', message: errorMessage(err) })
     } finally {
       setStatus(null)
+      setUploadPercent(null)
       refresh()
     }
   }
@@ -160,6 +168,12 @@ function HomeIntroCard({ intro }: HomeIntroCardProps) {
           <span className="pointer-events-none absolute inset-x-0 bottom-2 text-center text-lg font-bold tracking-[0.04em] text-white [text-shadow:0_2px_12px_rgba(14,32,34,.35)]">
             TISORO
           </span>
+        )}
+        {/* Barra de subida sobre la miniatura */}
+        {uploadPercent !== null && (
+          <div className="absolute inset-x-0 bottom-0 bg-admin-surface/85 px-3 py-2 backdrop-blur-sm">
+            <AdminUploadProgress percent={uploadPercent} label="Progreso de la imagen de la animación" />
+          </div>
         )}
       </div>
 

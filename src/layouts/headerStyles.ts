@@ -16,7 +16,7 @@ export const headerNavLinkClass = [
 // Paneles que se despliegan desde el header
 export const headerPanelClass = [
   // text-ink: los paneles son claros, aunque estén dentro del header oscuro
-  'fixed inset-x-0 top-14 z-40 border-b border-white/10 text-white glass-dark',
+  'fixed inset-x-0 top-12 z-40 border-b border-white/10 text-white glass-dark',
   // Computador: pegado al borde derecho
   'md:left-auto md:w-72 md:border-l',
 ].join(' ')

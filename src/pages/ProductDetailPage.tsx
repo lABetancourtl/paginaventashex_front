@@ -135,8 +135,9 @@ function ProductDetailPage() {
               {/* Bloque 2: color, talla, disponibilidad y compra */}
               <ProductPurchasePanel key={item.id} product={item} />
 
-              {/* Bloque 3: información del producto, envíos y devoluciones (caja crema) */}
-              <div className="rounded-xl bg-surface-soft px-5 py-4.5">
+              {/* Bloque 3: información del producto, envíos y devoluciones. En el celular cada
+                  opción es su propia tarjeta; en pantallas más grandes, una caja (ambas verde azulado claro) */}
+              <div className="sm:rounded-xl sm:bg-info-soft sm:px-5 sm:py-4.5">
                 <ProductInfoTabs description={item.description} />
               </div>
             </div>

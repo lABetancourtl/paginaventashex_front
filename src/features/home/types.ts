@@ -8,7 +8,7 @@ export interface HomeItemPublic {
   mediaType: HomeMediaType
   categorySlug: string | null // null = no es un enlace
   categoryName: string | null
-  // Imagen para celular (ya recortada a 4:5). Solo llega si el banner tiene un único medio
+  // Imagen para celular (ya recortada a 4:5 o 9:16; el formato va en la URL, ver mobileAspect.ts). Solo llega si el banner tiene un único medio
   mobileUrl?: string | null
 }
 
@@ -21,6 +21,7 @@ export interface HomeProductCard {
   finalPrice: number
   catalogMainUrl: string | null
   catalogHoverUrl: string | null
+  catalogImageUrls?: string[] // Todas las fotos, en orden: en celular se pasan en la tarjeta
   inStock: boolean
 }
 
@@ -57,7 +58,7 @@ export interface HomeItemAdmin {
   id: number
   sectionId: number
   url: string
-  mobileUrl: string | null // Versión para celular (4:5); el admin la guarda aunque haya varios medios
+  mobileUrl: string | null // Versión para celular (4:5 o 9:16); el admin la guarda aunque haya varios medios
   mediaType: HomeMediaType
   categoryId: number | null
   categoryName: string | null

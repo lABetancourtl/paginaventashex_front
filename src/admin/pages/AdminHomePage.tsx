@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Link } from 'react-router'
 import { DollarSign, Receipt, ShoppingBag, UserPlus } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
@@ -8,6 +9,8 @@ import { SITE_NAME } from '../../config/site'
 import AdminPageHeader from '../components/AdminPageHeader'
 import AdminCard from '../components/AdminCard'
 import KpiCard from '../components/KpiCard'
+import CartMetricsCards from '../components/carts/CartMetricsCards'
+import { ABANDONED_DAYS_OPTIONS } from '../../features/adminCarts/types'
 import { adminThClass } from '../adminStyles'
 
 const longDateFormatter = new Intl.DateTimeFormat('es-CO', {
@@ -78,6 +81,7 @@ function AdminHomePage() {
   const { data: profile } = useProfile()
 
   const name = session ? getDisplayName(profile?.nombre, session.email) : ''
+  const [abandonedDays, setAbandonedDays] = useState<number>(ABANDONED_DAYS_OPTIONS[0])
 
   return (
     <>
@@ -91,6 +95,15 @@ function AdminHomePage() {
           <KpiCard key={kpi.title} {...kpi} />
         ))}
       </div>
+
+      {/* Carritos: demanda aún no comprada */}
+      <div className="mb-3 mt-6 flex items-center justify-between gap-3">
+        <h2 className="text-[15px] font-semibold text-admin-text">Carritos</h2>
+        <Link to="/admin/carritos" className="text-sm font-medium text-admin-accent hover:underline">
+          Ver carritos
+        </Link>
+      </div>
+      <CartMetricsCards abandonedDays={abandonedDays} onAbandonedDaysChange={setAbandonedDays} />
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <AdminCard title="Ventas por semana" description="Ingresos de las últimas 4 semanas" className="lg:col-span-2">

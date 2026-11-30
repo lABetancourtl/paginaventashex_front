@@ -1,10 +1,12 @@
 import { Link, Outlet, ScrollRestoration, useLocation, useMatches, useParams } from 'react-router'
-import { Search, ShoppingBag } from 'lucide-react'
+import { Search } from 'lucide-react'
 import { useEffect } from 'react'
 import { useHideOnScroll } from '../hooks/useHideOnScroll'
 import { useBottomEdgeColor } from '../hooks/useBottomEdgeColor'
 import LoginModal from '../features/auth/components/LoginModal'
 import UserMenu from '../features/account/components/UserMenu'
+import CartButton from '../features/cart/components/CartButton'
+import CartDrawer from '../features/cart/components/CartDrawer'
 import CategorySubnav from '../features/catalog/components/CategorySubnav'
 import { useCategoryTree } from '../features/catalog/hooks/useCategoryTree'
 import { findCategoryContext } from '../features/catalog/categoryTree'
@@ -55,7 +57,7 @@ function MainLayout() {
   
   return (
     // La altura del header incluye la franja de la barra de estado del teléfono (ver el header)
-    <div className="flex min-h-screen flex-col pt-[calc(3.5rem+env(safe-area-inset-top))]">
+    <div className="flex min-h-screen flex-col pt-[calc(3rem+env(safe-area-inset-top))]">
       <header
         data-site-header
         className={[
@@ -74,7 +76,7 @@ function MainLayout() {
             : 'translate-y-0 delay-0 ease-header-show',
         ].join(' ')}
       >
-        <div className="flex h-14 items-center gap-1 px-2 md:gap-2 md:px-6">
+        <div className="flex h-12 items-center gap-1 px-2 md:gap-2 md:px-6">
           <MobileNav />
 
           <nav aria-label="Principal" className="hidden md:flex md:flex-1 md:items-center md:gap-7">
@@ -117,13 +119,7 @@ function MainLayout() {
               <Search size={20} strokeWidth={1.5} aria-hidden="true" />
             </button>
 
-            <button
-              type="button"
-              aria-label="Carrito de compras"
-              className={`order-5 md:order-none ${headerIconButtonClass}`}
-            >
-              <ShoppingBag size={20} strokeWidth={1.5} aria-hidden="true" />
-            </button>
+            <CartButton className="order-5 md:order-none" />
           </div>
         </div>
       </header>
@@ -144,6 +140,7 @@ function MainLayout() {
       <FooterDeepSea key={pathname} />
       <ScrollRestoration />
       <LoginModal />
+      <CartDrawer />
       <PageLoader />
     </div>
   )
