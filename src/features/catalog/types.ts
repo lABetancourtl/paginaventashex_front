@@ -52,6 +52,7 @@ export interface Product {
   categoryName: string
   catalogMainUrl: string | null
   catalogHoverUrl: string | null
+  catalogImageUrls?: string[] // Todas las fotos, en orden (solo en la búsqueda): en celular se pasan en la tarjeta
   media: ProductMedia[]
   createdAtUtc: string
   discountPercent: number | null
@@ -144,11 +145,16 @@ export interface AdminProductDetail extends Product {
   variants: AdminProductVariant[]
 }
 
-// Body de POST y PUT de variantes (el PUT reemplaza la variante completa)
+// Body de PUT de variantes (reemplaza la variante completa). El stock ya no se edita aquí:
+// solo cambia con movimientos de inventario
 export interface VariantRequest {
   sizeId: number | null
   colorId: number | null
   sku: string
+}
+
+// Body de POST de variantes: el stock inicial queda como movimiento "InitialStock"
+export interface CreateVariantRequest extends VariantRequest {
   stock: number
 }
 

@@ -7,6 +7,7 @@ import type {
   HomeSectionAdmin,
   UpdateHomeSectionRequest,
 } from '../types'
+import type { MobileAspect } from '../mobileAspect'
 
 // ─── Tienda ──────────────────────────────────────────────────
 export function getHomePage(): Promise<HomePage> {
@@ -87,15 +88,17 @@ export async function deleteHomeItem(sectionId: number, itemId: number): Promise
   await apiDelete<unknown>(`${itemsUrl(sectionId)}/${itemId}`)
 }
 
-// Versión para celular (4:5) de un medio. Solo se permite con un banner de un único medio
+// Versión para celular (4:5 o 9:16) de un medio. Solo se permite con un banner de un único medio
 export function setHomeItemMobile(
   sectionId: number,
   itemId: number,
   file: File,
+  aspect: MobileAspect,
   onProgress?: (percent: number) => void,
 ): Promise<HomeItemAdmin> {
   const formData = new FormData()
   formData.append('file', file)
+  formData.append('aspect', aspect) // El backend recorta la imagen a este formato
   return apiPutForm<HomeItemAdmin>(`${itemsUrl(sectionId)}/${itemId}/mobile`, formData, { onProgress })
 }
 

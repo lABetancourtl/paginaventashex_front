@@ -3,6 +3,7 @@ import type { ChangeEvent, DragEvent } from 'react'
 import { ArrowLeft, ArrowRight, ImagePlus, Link2, Monitor, Smartphone, Trash2 } from 'lucide-react'
 import AdminConfirmDialog from './AdminConfirmDialog'
 import HomeCategorySelect from './HomeCategorySelect'
+import AdminUploadProgress from './AdminUploadProgress'
 import { ApiRequestError } from '../../api/client'
 import { cloudinaryUrl } from '../../utils/cloudinary'
 import {
@@ -28,6 +29,8 @@ import {
   validateBannerMobileFile,
 } from '../homeSections'
 import { cloudinaryResizeAfter } from '../../utils/cloudinary'
+import { detectMobileAspect, mobileAspectOf } from '../../features/home/mobileAspect'
+
 const tileButtonClass =
   'inline-flex size-8 items-center justify-center rounded-lg text-admin-gray-600 transition-colors hover:bg-admin-hover hover:text-admin-ink disabled:cursor-not-allowed disabled:opacity-40'
 
@@ -52,6 +55,7 @@ interface BannerTileProps {
   // Versión para celular: solo cuando el banner tiene un único medio
   canHaveMobile: boolean
   mobileStatus: string | null // "Subiendo… 40%" o "Quitando…"; null = sin tarea en curso
+  mobilePercent: number | null // Progreso de la subida de la versión celular; null = no se está subiendo
   onMobileFile: (file: File) => void
   onMobileRemove: () => void
 }
@@ -71,6 +75,7 @@ function BannerTile({
   onDelete,
   canHaveMobile,
   mobileStatus,
+  mobilePercent,
   onMobileFile,
   onMobileRemove,
 }: BannerTileProps) {
@@ -175,13 +180,16 @@ function BannerTile({
           <p className="text-[11px] font-medium text-admin-warning-ink">La categoría está inactiva: en la tienda no será un enlace.</p>
         )}
 
-        {/* Versión para celular (4:5): reemplaza a la principal en pantallas chicas */}
+        {/* Versión para celular (4:5 o 9:16): reemplaza a la principal en pantallas chicas */}
         {canHaveMobile && (
           <div className="pt-1.5">
             <p className="mb-1.5 flex items-center gap-1 text-[11px] font-medium text-admin-gray-500">
               <Smartphone size={12} strokeWidth={2} aria-hidden="true" />
-              {mobileStatus ?? 'Versión celular (4:5)'}
+              {mobileStatus ?? `Versión celular (${item.mobileUrl ? mobileAspectOf(item.mobileUrl) : '4:5 o 9:16'})`}
             </p>
+            {mobilePercent !== null && (
+              <AdminUploadProgress percent={mobilePercent} label="Progreso de la versión celular" className="mb-2" />
+            )}
             <input
               id={mobileInputId}
               type="file"
@@ -195,7 +203,9 @@ function BannerTile({
                 <img
                   src={cloudinaryResizeAfter(item.mobileUrl, 160)}
                   alt="Versión para celular"
-                  className="aspect-[4/5] w-12 shrink-0 rounded-md bg-admin-active object-cover"
+                  className={`${
+                    mobileAspectOf(item.mobileUrl) === '9:16' ? 'aspect-[9/16]' : 'aspect-[4/5]'
+                  } w-12 shrink-0 rounded-md bg-admin-active object-cover`}
                 />
                 <div className="flex flex-wrap gap-1.5">
                   <label
@@ -220,7 +230,7 @@ function BannerTile({
                 className={`${mobileButtonClass} border-dashed ${mobileBusy ? 'pointer-events-none opacity-50' : ''}`}
               >
                 <ImagePlus size={13} strokeWidth={1.75} aria-hidden="true" />
-                Agregar versión celular (4:5)
+                Agregar versión celular (4:5 o 9:16)
               </label>
             )}
           </div>
@@ -340,7 +350,7 @@ function HomeBannerEditor({ sectionId, items, tree }: HomeBannerEditorProps) {
   }
 
   // ─── Versión para celular ─────────────────────────────────
-  const uploadMobile = (item: HomeItemAdmin, file: File) => {
+  const uploadMobile = async (item: HomeItemAdmin, file: File) => {
     const problem = validateBannerMobileFile(file)
     if (problem) {
       toast({ tone: 'error', message: problem })
@@ -348,14 +358,20 @@ function HomeBannerEditor({ sectionId, items, tree }: HomeBannerEditorProps) {
     }
     const hadMobile = item.mobileUrl !== null
     setMobileProgress({ itemId: item.id, percent: 0 })
+    // 4:5 o 9:16, el más cercano a la imagen: así se recorta y así se ve en la tienda
+    const aspect = await detectMobileAspect(file)
     setMobile.mutate(
       {
         itemId: item.id,
         file,
+        aspect,
         onProgress: (percent) => setMobileProgress({ itemId: item.id, percent }),
       },
       {
-        onSuccess: () => toast({ message: hadMobile ? 'Versión celular reemplazada.' : 'Versión celular agregada.' }),
+        onSuccess: () =>
+          toast({
+            message: hadMobile ? `Versión celular ${aspect} reemplazada.` : `Versión celular ${aspect} agregada.`,
+          }),
         onError: (err) => toast({ tone: 'error', message: uploadErrorMessage(err) }),
         onSettled: () => setMobileProgress(null),
       },
@@ -410,7 +426,8 @@ function HomeBannerEditor({ sectionId, items, tree }: HomeBannerEditorProps) {
             }}
             canHaveMobile={items.length === 1}
             mobileStatus={mobileStatusOf(item)}
-            onMobileFile={(file) => uploadMobile(item, file)}
+            mobilePercent={mobileProgress?.itemId === item.id ? mobileProgress.percent : null}
+            onMobileFile={(file) => void uploadMobile(item, file)}
             onMobileRemove={() => {
               removeMobile.reset()
               setMobileToRemove(item)
@@ -469,16 +486,7 @@ function HomeBannerEditor({ sectionId, items, tree }: HomeBannerEditorProps) {
             {progress.fileName} ({progress.percent}%)
             {progress.percent === 100 && ' · procesando…'}
           </p>
-          <div
-            role="progressbar"
-            aria-label="Progreso de la subida"
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-valuenow={progress.percent}
-            className="h-1 overflow-hidden rounded-full bg-admin-active"
-          >
-            <div className="h-full rounded-full bg-admin-accent transition-[width]" style={{ width: `${progress.percent}%` }} />
-          </div>
+          <AdminUploadProgress percent={progress.percent} />
         </div>
       )}
 

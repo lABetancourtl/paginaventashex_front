@@ -209,7 +209,13 @@ function ProductForm({
           )}
 
           {isCreate && (
-            <AdminField id={fieldId('stock')} label="Unidades disponibles" required error={errors.stock}>
+            <AdminField
+              id={fieldId('stock')}
+              label="Stock inicial"
+              required
+              error={errors.stock}
+              hint="Queda registrado como inventario inicial."
+            >
               <AdminInputGroup suffix="und.">
                 <input
                   id={fieldId('stock')}

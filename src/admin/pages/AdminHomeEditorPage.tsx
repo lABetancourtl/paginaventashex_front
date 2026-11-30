@@ -77,8 +77,10 @@ function readPreviewDevice(): PreviewDevice {
 
 const panelLabelClass = 'text-[13px] font-semibold text-admin-ink'
 
-// Columnas laterales: en pantallas grandes quedan fijas al hacer scroll, con su propio scroll interno
-const stickyColumnClass = 'xl:sticky xl:top-[84px] xl:max-h-[calc(100dvh-104px)]'
+// Columnas laterales: en pantallas grandes quedan fijas al hacer scroll, con su propio scroll interno.
+// 84 px arriba (bajo el header) + 32 px abajo (el padding inferior del main): así la columna nunca
+// llega al final del grid y el sticky no la empuja hacia arriba al terminar el scroll
+const stickyColumnClass = 'xl:sticky xl:top-[84px] xl:max-h-[calc(100dvh-116px)]'
 
 // ─── La página ──────────────────────────────────────────────
 function AdminHomeEditorPage() {

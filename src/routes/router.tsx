@@ -25,6 +25,11 @@ const AdminProductCreatePage = lazy(() => import('../admin/pages/AdminProductCre
 const AdminProductEditPage = lazy(() => import('../admin/pages/AdminProductEditPage'))
 const AdminHomeEditorPage = lazy(() => import('../admin/pages/AdminHomeEditorPage'))
 const AdminAnalyticsPage = lazy(() => import('../admin/pages/AdminAnalyticsPage'))
+const AdminInventoryPage = lazy(() => import('../admin/pages/AdminInventoryPage'))
+const AdminInventoryMovementsPage = lazy(() => import('../admin/pages/AdminInventoryMovementsPage'))
+const AdminCartsPage = lazy(() => import('../admin/pages/AdminCartsPage'))
+const AdminCartDemandPage = lazy(() => import('../admin/pages/AdminCartDemandPage'))
+const AdminCartDetailPage = lazy(() => import('../admin/pages/AdminCartDetailPage'))
 
 export const router = createBrowserRouter([
   {
@@ -84,7 +89,14 @@ export const router = createBrowserRouter([
       { path: 'categorias', element: <AdminCategoriesPage /> },
       // Un solo editor: el :id opcional solo indica qué bloque está seleccionado
       { path: 'inicio/:id?', element: <AdminHomeEditorPage /> },
+      { path: 'inventario', element: <AdminInventoryPage /> },
+      { path: 'inventario/movimientos', element: <AdminInventoryMovementsPage /> },
+      { path: 'carritos', element: <AdminCartsPage /> },
+      { path: 'carritos/demanda', element: <AdminCartDemandPage /> },
+      { path: 'carritos/:id', element: <AdminCartDetailPage /> },
       { path: 'pedidos', element: <AdminPlaceholderPage title="Pedidos" /> },
+      // Destino de los enlaces "Pedido #123" del historial de stock, hasta que exista el detalle
+      { path: 'pedidos/:id', element: <AdminPlaceholderPage title="Pedido" /> },
       { path: 'estadisticas', element: <AdminAnalyticsPage /> },
     ],
   },

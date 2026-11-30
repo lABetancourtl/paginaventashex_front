@@ -1,11 +1,12 @@
 import { useState } from 'react'
-import { Info, Plus, Warehouse } from 'lucide-react'
+import { Link } from 'react-router'
+import { History, Info, Plus, Warehouse } from 'lucide-react'
 import {
   useCreateVariant,
   useSetVariantStatus,
   useUpdateVariant,
 } from '../../features/catalog/hooks/useVariantMutations'
-import type { AdminProductVariant, VariantRequest } from '../../features/catalog/types'
+import type { AdminProductVariant, CreateVariantRequest, VariantRequest } from '../../features/catalog/types'
 import { getVariantRules } from '../variantRules'
 import AdminSwitch from './AdminSwitch'
 import VariantFormDialog from './VariantFormDialog'
@@ -54,10 +55,11 @@ function ProductVariantsManager({ productId, variants }: ProductVariantsManagerP
 
   const closeDialog = () => setDialog(null)
 
-  const handleSubmit = (request: VariantRequest) => {
+  const handleSubmit = (request: VariantRequest, initialStock: number) => {
     if (!dialog) return
     if (dialog.mode === 'create') {
-      createVariant.mutate({ productId, request }, { onSuccess: closeDialog })
+      const body: CreateVariantRequest = { ...request, stock: initialStock }
+      createVariant.mutate({ productId, request: body }, { onSuccess: closeDialog })
     } else {
       updateVariant.mutate(
         { productId, variantId: dialog.variant.id, request },
@@ -100,11 +102,15 @@ function ProductVariantsManager({ productId, variants }: ProductVariantsManagerP
           <p className="mt-0.5 text-[13px] text-admin-gray-600">Cada combinación de talla y color tiene su SKU.</p>
         </div>
         <span className={adminCountChipClass}>Stock total: {totalStock}</span>
-        {/* Pendiente: se conectará a la gestión de stock cuando exista en el backend */}
-        <button type="button" className={adminOutlineButtonClass}>
+        {/* El stock solo cambia con movimientos de inventario */}
+        <Link to={`/admin/inventario/movimientos?producto=${productId}`} className={adminOutlineButtonClass}>
+          <History size={14} strokeWidth={1.75} aria-hidden="true" />
+          Ver movimientos
+        </Link>
+        <Link to={`/admin/inventario?producto=${productId}`} className={adminOutlineButtonClass}>
           <Warehouse size={14} strokeWidth={1.75} aria-hidden="true" />
           Gestionar stock
-        </button>
+        </Link>
       </div>
 
       {/* Guía para convertir un producto simple en uno con tallas o colores */}
