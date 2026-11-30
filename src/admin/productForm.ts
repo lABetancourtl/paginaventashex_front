@@ -72,7 +72,7 @@ export function validateProductForm(values: ProductFormValues, isCreate: boolean
   // Estos tres solo se envían al crear
   if (isCreate) {
     if (values.sku.trim() === '') errors.sku = 'Escribe el SKU.'
-    if (values.stock === '') errors.stock = 'Escribe las unidades disponibles (puede ser 0).'
+    if (values.stock === '') errors.stock = 'Escribe el stock inicial (puede ser 0).'
     if (values.categoryId === '') errors.categoryId = 'Elige una subcategoría.'
   }
 

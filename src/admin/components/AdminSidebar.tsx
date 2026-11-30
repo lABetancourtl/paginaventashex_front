@@ -1,7 +1,8 @@
 import { NavLink } from 'react-router'
-import { PanelLeftClose, PanelLeftOpen } from 'lucide-react'
+import { ChevronDown, PanelLeftClose, PanelLeftOpen } from 'lucide-react'
 import { SITE_NAME } from '../../config/site'
 import { adminLinks } from '../adminLinks'
+import { useNavGroups } from '../useNavGroups'
 import AdminThemeToggle from './AdminThemeToggle'
 
 export function AdminBrand({ showName = true }: { showName?: boolean }) {
@@ -37,6 +38,7 @@ interface AdminSidebarProps {
 function AdminSidebar({ collapsed, onToggle }: AdminSidebarProps) {
   const ToggleIcon = collapsed ? PanelLeftOpen : PanelLeftClose
   const toggleLabel = collapsed ? 'Expandir menú' : 'Colapsar menú'
+  const groups = useNavGroups()
 
   // Los textos se desvanecen rápido al cerrar y aparecen con un poco de retraso al abrir,
   // para que nunca se vean cortados mientras cambia el ancho
@@ -78,24 +80,85 @@ function AdminSidebar({ collapsed, onToggle }: AdminSidebarProps) {
       </div>
 
       <nav aria-label="Administración" className="flex flex-col gap-0.5">
-        {adminLinks.map(({ to, label, icon: Icon, end }) => (
-          <NavLink
-            key={to}
-            to={to}
-            end={end}
-            title={collapsed ? label : undefined}
-            className={({ isActive }) =>
-              `${itemClass} ${
-                isActive
-                  ? 'bg-admin-active font-semibold text-admin-ink'
-                  : 'text-admin-gray-600 hover:bg-admin-hover hover:text-admin-ink'
-              }`
-            }
-          >
-            <Icon size={18} strokeWidth={1.75} aria-hidden="true" className="shrink-0" />
-            <span className={`flex-1 truncate ${fadeClass}`}>{label}</span>
-          </NavLink>
-        ))}
+        {adminLinks.map(({ to, label, icon: Icon, end, children }) => {
+          // Colapsado no hay espacio para subitems: el ícono lleva a la primera página del grupo
+          const isGroup = children !== undefined && !collapsed
+          const open = isGroup && groups.isOpen(to)
+          const groupId = `admin-nav-${to.replaceAll('/', '-')}`
+
+          return (
+          <div key={to} className="flex flex-col gap-0.5">
+            {isGroup ? (
+              <button
+                type="button"
+                onClick={() => groups.toggle(to)}
+                aria-expanded={open}
+                aria-controls={groupId}
+                className={`${itemClass} ${
+                  groups.inSection(to)
+                    ? 'font-semibold text-admin-ink hover:bg-admin-hover'
+                    : 'text-admin-gray-600 hover:bg-admin-hover hover:text-admin-ink'
+                }`}
+              >
+                <Icon size={18} strokeWidth={1.75} aria-hidden="true" className="shrink-0" />
+                <span className={`flex-1 truncate text-left ${fadeClass}`}>{label}</span>
+                <ChevronDown
+                  size={15}
+                  strokeWidth={2}
+                  aria-hidden="true"
+                  className={`shrink-0 text-admin-gray-500 transition-transform duration-200 ${open ? 'rotate-180' : ''} ${fadeClass}`}
+                />
+              </button>
+            ) : (
+              <NavLink
+                to={to}
+                end={end}
+                title={collapsed ? label : undefined}
+                className={({ isActive }) =>
+                  `${itemClass} ${
+                    isActive
+                      ? 'bg-admin-active font-semibold text-admin-ink'
+                      : 'text-admin-gray-600 hover:bg-admin-hover hover:text-admin-ink'
+                  }`
+                }
+              >
+                <Icon size={18} strokeWidth={1.75} aria-hidden="true" className="shrink-0" />
+                <span className={`flex-1 truncate ${fadeClass}`}>{label}</span>
+              </NavLink>
+            )}
+
+            {/* Subitems: se despliegan y repliegan con una animación de alto */}
+            {isGroup && (
+              <div
+                id={groupId}
+                inert={!open}
+                className={`grid transition-[grid-template-rows,opacity] duration-200 ${EASE} ${
+                  open ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
+                }`}
+              >
+              <div className="flex min-h-0 flex-col gap-0.5 overflow-hidden">
+                {children.map((child) => (
+                  <NavLink
+                    key={child.to}
+                    to={child.to}
+                    end={child.end}
+                    className={({ isActive }) =>
+                      `flex h-8 items-center rounded-lg pl-[44px] pr-3 text-[13px] transition-colors ${
+                        isActive
+                          ? 'bg-admin-active font-semibold text-admin-ink'
+                          : 'text-admin-gray-600 hover:bg-admin-hover hover:text-admin-ink'
+                      }`
+                    }
+                  >
+                    <span className="truncate">{child.label}</span>
+                  </NavLink>
+                ))}
+              </div>
+              </div>
+            )}
+          </div>
+          )
+        })}
       </nav>
 
       <div className="flex-1" />

@@ -32,7 +32,15 @@ function ProductImage({ url, alt }: ProductImageProps) {
 // Lo mínimo para pintar la tarjeta: sirve para el catálogo y para los estantes del inicio
 export type ProductCardData = Pick<
   Product,
-  'id' | 'name' | 'price' | 'finalPrice' | 'discountPercent' | 'catalogMainUrl' | 'catalogHoverUrl' | 'inStock'
+  | 'id'
+  | 'name'
+  | 'price'
+  | 'finalPrice'
+  | 'discountPercent'
+  | 'catalogMainUrl'
+  | 'catalogHoverUrl'
+  | 'catalogImageUrls'
+  | 'inStock'
 > & { categoryName?: string }
 
 interface ProductCardProps {
@@ -41,15 +49,20 @@ interface ProductCardProps {
 
 function ProductCard({ product }: ProductCardProps) {
   const { catalogMainUrl: mainUrl, catalogHoverUrl: hoverUrl } = product
-  const hasTwoPhotos = Boolean(mainUrl && hoverUrl)
+  // Fotos que se pasan en celular: todas, si llegan; si no, la principal y la del hover.
+  // La primera siempre es la principal (la que se ve en computador)
+  const extraUrls = (product.catalogImageUrls ?? []).filter((url) => url !== mainUrl && url !== hoverUrl)
+  const photos = mainUrl ? [mainUrl, ...(hoverUrl ? [hoverUrl] : []), ...extraUrls] : []
+  const isCarousel = photos.length > 1
   const thumbRef = useRef<HTMLSpanElement>(null)
 
-  // Celular: la barra sigue al deslizar entre las dos fotos (sin re-render, directo al estilo)
+  // Celular: la barra sigue al deslizar entre las fotos (sin re-render, directo al estilo)
   const handlePhotosScroll = (e: UIEvent<HTMLDivElement>) => {
     const track = e.currentTarget
     const max = track.scrollWidth - track.clientWidth
     const progress = max > 0 ? track.scrollLeft / max : 0
-    if (thumbRef.current) thumbRef.current.style.transform = `translateX(${progress * 100}%)`
+    // La barra mide 1/n del ancho: para llegar al final se mueve n - 1 veces su propio ancho
+    if (thumbRef.current) thumbRef.current.style.transform = `translateX(${progress * (photos.length - 1) * 100}%)`
   }
 
   return (
@@ -57,17 +70,26 @@ function ProductCard({ product }: ProductCardProps) {
       <Link to={`/producto/${product.id}`} className="block">
         {/* Cuadrado, como las fotos: sin espacio sobrante arriba ni abajo */}
         <div className="relative aspect-square overflow-hidden rounded-xl">
-          {mainUrl && hoverUrl ? (
+          {isCarousel ? (
+            // Celular: todas las fotos, deslizando. Computador: la principal y, al pasar el mouse,
+            // la del hover; las demás van ocultas y, como cargan en diferido, no se descargan
             <div
               onScroll={handlePhotosScroll}
               className="flex size-full snap-x snap-mandatory overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:block md:overflow-hidden"
             >
-              <div className="size-full shrink-0 snap-start md:absolute md:inset-0 md:transition-opacity md:duration-300 md:group-hover:opacity-0">
-                <ProductImage url={mainUrl} alt={product.name} />
-              </div>
-              <div className="size-full shrink-0 snap-start md:absolute md:inset-0 md:opacity-0 md:transition-opacity md:duration-300 md:group-hover:opacity-100">
-                <ProductImage url={hoverUrl} alt="" />
-              </div>
+              {photos.map((url, index) => {
+                const desktop =
+                  index === 0
+                    ? 'md:absolute md:inset-0 md:transition-opacity md:duration-300 md:group-hover:opacity-0'
+                    : url === hoverUrl
+                      ? 'md:absolute md:inset-0 md:opacity-0 md:transition-opacity md:duration-300 md:group-hover:opacity-100'
+                      : 'md:hidden'
+                return (
+                  <div key={url} className={`size-full shrink-0 snap-start ${desktop}`}>
+                    <ProductImage url={url} alt={index === 0 ? product.name : ''} />
+                  </div>
+                )
+              })}
             </div>
           ) : mainUrl ? (
             <ProductImage url={mainUrl} alt={product.name} />
@@ -86,14 +108,18 @@ function ProductCard({ product }: ProductCardProps) {
           )}
         </div>
 
-        {/* Celular: barra que avisa que hay otra foto al deslizar (la parte oscura es la foto que se ve).
+        {/* Celular: barra que avisa que hay más fotos al deslizar (la parte oscura es la foto que se ve).
             Con una sola foto no se ve, pero guarda su espacio para que los nombres queden alineados */}
         <div
           aria-hidden="true"
-          className={`mt-2 h-[3px] overflow-hidden rounded-full bg-ink/10 md:hidden ${hasTwoPhotos ? '' : 'invisible'}`}
+          className={`mt-2 h-[3px] overflow-hidden rounded-full bg-ink/10 md:hidden ${isCarousel ? '' : 'invisible'}`}
         >
-          {hasTwoPhotos && (
-            <span ref={thumbRef} className="block h-full w-1/2 rounded-full bg-ink/35 will-change-transform" />
+          {isCarousel && (
+            <span
+              ref={thumbRef}
+              className="block h-full rounded-full bg-ink/35 will-change-transform"
+              style={{ width: `${100 / photos.length}%` }}
+            />
           )}
         </div>
 

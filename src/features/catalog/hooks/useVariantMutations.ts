@@ -1,18 +1,23 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { activateVariant, createVariant, deactivateVariant, updateVariant } from '../services/variantService'
 import { productKeys } from '../queryKeys'
-import type { VariantRequest } from '../types'
+import { inventoryKeys } from '../../inventory/queryKeys'
+import type { CreateVariantRequest, VariantRequest } from '../types'
 
-// Las variantes cambian el stock y la disponibilidad: se refresca todo lo de productos
+// Las variantes cambian el stock y la disponibilidad: se refresca productos e inventario
 function useInvalidateProducts() {
   const queryClient = useQueryClient()
-  return () => queryClient.invalidateQueries({ queryKey: productKeys.all })
+  return () =>
+    Promise.all([
+      queryClient.invalidateQueries({ queryKey: productKeys.all }),
+      queryClient.invalidateQueries({ queryKey: inventoryKeys.all }),
+    ])
 }
 
 export function useCreateVariant() {
   const invalidate = useInvalidateProducts()
   return useMutation({
-    mutationFn: ({ productId, request }: { productId: number; request: VariantRequest }) =>
+    mutationFn: ({ productId, request }: { productId: number; request: CreateVariantRequest }) =>
       createVariant(productId, request),
     onSuccess: invalidate,
   })

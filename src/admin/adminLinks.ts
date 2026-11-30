@@ -1,4 +1,4 @@
-import { ChartNoAxesCombined, FolderTree, LayoutDashboard, LayoutTemplate, Package, Receipt } from 'lucide-react'
+import { ChartNoAxesCombined, FolderTree, LayoutDashboard, LayoutTemplate, Package, Receipt, ShoppingCart, Warehouse } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 
 export interface AdminLink {
@@ -7,6 +7,13 @@ export interface AdminLink {
   description: string
   icon: LucideIcon
   end?: boolean // Solo se marca activo en esa ruta exacta
+  children?: AdminSubLink[] // Subitems que se muestran debajo
+}
+
+export interface AdminSubLink {
+  to: string
+  label: string
+  end?: boolean
 }
 
 export const adminLinks: AdminLink[] = [
@@ -28,6 +35,26 @@ export const adminLinks: AdminLink[] = [
     label: 'Categorías',
     description: 'Gestiona las categorías y subcategorías de la tienda.',
     icon: FolderTree,
+  },
+  {
+    to: '/admin/inventario',
+    label: 'Inventario',
+    description: 'Stock de todas las variantes, entradas, bajas y ajustes.',
+    icon: Warehouse,
+    children: [
+      { to: '/admin/inventario', label: 'Stock', end: true },
+      { to: '/admin/inventario/movimientos', label: 'Movimientos' },
+    ],
+  },
+  {
+    to: '/admin/carritos',
+    label: 'Carritos',
+    description: 'Lo que los clientes tienen en su bolsa y la demanda frente al stock.',
+    icon: ShoppingCart,
+    children: [
+      { to: '/admin/carritos', label: 'Carritos', end: true },
+      { to: '/admin/carritos/demanda', label: 'Demanda vs. stock' },
+    ],
   },
   {
     to: '/admin/inicio',

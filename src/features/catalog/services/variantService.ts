@@ -1,9 +1,9 @@
 import { apiPatch, apiPost, apiPut } from '../../../api/client'
-import type { VariantRequest } from '../types'
+import type { CreateVariantRequest, VariantRequest } from '../types'
 
 const variantsUrl = (productId: number) => `/products/${productId}/variants`
 
-export function createVariant(productId: number, request: VariantRequest): Promise<number> {
+export function createVariant(productId: number, request: CreateVariantRequest): Promise<number> {
   return apiPost<number>(variantsUrl(productId), request)
 }
 

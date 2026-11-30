@@ -9,6 +9,7 @@ import {
 } from '../../../utils/cloudinary'
 import { categoryPath } from '../../catalog/catalogNav'
 import type { HomeItemPublic } from '../types'
+import { mobileAspectOf } from '../mobileAspect'
 
 // Con varios medios: en el celular es un carrusel (uno por vez, se desliza con el dedo);
 // desde el punto de corte pasan a ir uno al lado del otro
@@ -36,7 +37,8 @@ const dotsVisibility: Record<number, string> = {
 
 // Varios medios juntos se recortan a la misma proporción para que queden alineados;
 // uno solo se muestra completo, porque la imagen puede llevar texto
-// Uno solo: en celular se recorta a 4:5 (vertical, más grande); en computador se ve completo
+// Uno solo: en celular se recorta a 4:5 (vertical, más grande), o 9:16 si la versión para celular
+// es 9:16 (ver tileAspectOf); en computador se ve completo
 const tileAspect: Record<number, string> = {
   1: 'aspect-[4/5] md:aspect-auto',
   2: 'aspect-[4/5]',
@@ -58,6 +60,12 @@ const imageSizes: Record<number, string> = {
   4: '(min-width: 768px) 25vw, 100vw',
 }
 
+// Proporción del recuadro: la de la versión para celular si el banner tiene un solo medio
+function tileAspectOf(item: HomeItemPublic, count: number): string {
+  if (count === 1 && item.mobileUrl && mobileAspectOf(item.mobileUrl) === '9:16') return 'aspect-[9/16] md:aspect-auto'
+  return tileAspect[count]
+}
+
 const MOBILE_CROP_WIDTHS = [400, 600, 800, 1000, 1200]
 
 interface BannerMediaProps {
@@ -66,7 +74,7 @@ interface BannerMediaProps {
   eager: boolean
 }
 
-// Versión para celular de un banner de un solo medio: la que subió el admin (ya en 4:5)
+// Versión para celular de un banner de un solo medio: la que subió el admin (ya en 4:5 o 9:16)
 // o, si no hay, la foto principal recortada a 4:5 por Cloudinary
 function mobileSrcSet(item: HomeItemPublic): string | null {
   if (item.mobileUrl) return cloudinaryResizeAfterSrcSet(item.mobileUrl, MOBILE_CROP_WIDTHS)
@@ -75,7 +83,7 @@ function mobileSrcSet(item: HomeItemPublic): string | null {
 }
 
 function BannerMedia({ item, count, eager }: BannerMediaProps) {
-  // Uno solo: llena el recuadro 4:5 en celular y conserva su alto natural en computador
+  // Uno solo: llena el recuadro 4:5 (o 9:16) en celular y conserva su alto natural en computador
   const fit = count === 1 ? 'block size-full object-cover md:h-auto md:w-full' : 'size-full object-cover'
   const alt = item.categoryName ?? '' // No hay texto alternativo por medio: se usa la categoría
 
@@ -128,7 +136,7 @@ function BannerMedia({ item, count, eager }: BannerMediaProps) {
   const mobile = count === 1 ? mobileSrcSet(item) : null
   if (!mobile) return img
 
-  // Celular: la versión vertical 4:5 (el recuadro ya reserva ese espacio, así la página no salta)
+  // Celular: la versión vertical 4:5 o 9:16 (el recuadro ya reserva ese espacio, así la página no salta)
   return (
     <picture>
       <source media="(max-width: 767px)" srcSet={mobile} sizes="100vw" />
@@ -179,7 +187,7 @@ function HomeBanner({ items, isFirst = false }: HomeBannerProps) {
         {items.map((item, index) => {
           const media = <BannerMedia item={item} count={count} eager={isFirst && index === 0} />
           const corners = count === 1 ? 'rounded-none md:rounded-2xl' : 'rounded-2xl'
-          const tileClass = `relative block overflow-hidden bg-ink/5 ${corners} ${tileAspect[count]} ${slideClasses[count]}`
+          const tileClass = `relative block overflow-hidden bg-ink/5 ${corners} ${tileAspectOf(item, count)} ${slideClasses[count]}`
 
           return item.categorySlug ? (
             <Link

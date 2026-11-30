@@ -20,6 +20,9 @@
   /* Estilo "infantil suave": cajas y bordes cálidos (detalle de producto) */
   --color-surface-soft: #f3ede3;
   --color-line-soft: #ddd3c3;
+  /* Verde azulado muy claro (tinte del header): información del producto */
+  --color-info-soft: #eef3f2;
+  --color-info-line: #d5e0de;
   /* Menta suave: cabecera de Mi cuenta */
   --color-mint: #e3f2f3;
   /* Borde de las tarjetas de Mi cuenta */
@@ -95,6 +98,14 @@
     from { opacity: 0; transform: scale(0.985); }
   }
 
+  /* Flechas del "DESLIZA" de la animación de entrada: bajan y suben levemente */
+  --animate-scroll-hint: scroll-hint 1.8s ease-in-out infinite;
+
+  @keyframes scroll-hint {
+    0%, 100% { transform: translateY(0); opacity: 0.7; }
+    50% { transform: translateY(6px); opacity: 1; }
+  }
+
     /* Curvas para esconder y mostrar el header */
   --ease-header-show: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-header-hide: cubic-bezier(0.65, 0, 0.35, 1);
@@ -161,6 +172,12 @@ html[data-admin-theme="dark"] .admin-themed {
   --color-danger: var(--color-admin-danger);
 }
 
+/* Las fotos de producto usan mix-blend-multiply para fundir su fondo blanco con el gris claro.
+   Sobre un fondo oscuro, multiplicar las oscurece casi por completo: en modo oscuro se ven tal cual */
+html[data-admin-theme="dark"] .mix-blend-multiply {
+  mix-blend-mode: normal;
+}
+
 /* El cambio de tema se anima suave (solo colores) */
 html[data-admin-theme-switching] * {
   transition: background-color 200ms ease, border-color 200ms ease, color 200ms ease, fill 200ms ease !important;
@@ -223,7 +240,7 @@ html[data-home-intro] [data-site-header] .brand-logo {
   html {
     scrollbar-gutter: stable;
     /* Al desplazarse hacia un elemento, deja espacio para el header fijo */
-    scroll-padding-top: calc(3.5rem + env(safe-area-inset-top));
+    scroll-padding-top: calc(3rem + env(safe-area-inset-top));
   }
 
   body {
@@ -258,7 +275,7 @@ html[data-home-intro] [data-site-header] .brand-logo {
   position: relative;
   display: inline-grid;
   place-items: center;
-  height: 3.5rem;
+  height: 3rem;
   min-width: 6rem;
 }
 

@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react'
-import { ChevronDown, Search, X } from 'lucide-react'
+import { Search, X } from 'lucide-react'
 import type { AdminCategoryNode } from '../../features/catalog/types'
+import CategoryMultiSelect from './CategoryMultiSelect'
 
 export type StatusFilter = 'todos' | 'activos' | 'inactivos'
 
@@ -17,18 +18,18 @@ const controlClass = 'h-[38px] rounded-[9px] border text-sm transition-colors'
 
 interface AdminProductFiltersProps {
   search: string
-  categoryId: number | null
+  categoryIds: number[]
   status: StatusFilter
   categories: AdminCategoryNode[]
   counts?: Record<StatusFilter, number> // Cuántos productos hay en cada filtro
   onSearchChange: (value: string) => void
-  onCategoryChange: (id: number | null) => void
+  onCategoryChange: (ids: number[]) => void
   onStatusChange: (status: StatusFilter) => void
 }
 
 function AdminProductFilters({
   search,
-  categoryId,
+  categoryIds,
   status,
   categories,
   counts,
@@ -64,8 +65,6 @@ function AdminProductFilters({
   // Limpieza: si la página se cierra con una búsqueda pendiente, se cancela
   useEffect(() => () => window.clearTimeout(timerRef.current), [])
 
-  const hasCategory = categoryId !== null
-
   return (
     <div className="flex flex-wrap items-center gap-x-3 gap-y-2.5">
       {/* Buscador: ocupa el espacio que sobre */}
@@ -96,49 +95,8 @@ function AdminProductFilters({
       </label>
 
       <div className="flex max-w-full gap-1.5 overflow-x-auto pb-0.5 [scrollbar-width:none]">
-        {/* Categoría: mantiene su color al elegir una; solo aparece la "×" para quitar el filtro */}
-        <div className="relative shrink-0">
-          <label htmlFor={`${baseId}-category`} className="sr-only">
-            Categoría
-          </label>
-          <select
-            id={`${baseId}-category`}
-            value={categoryId ?? ''}
-            onChange={(e) => onCategoryChange(e.target.value === '' ? null : Number(e.target.value))}
-            className={`${controlClass} max-w-56 cursor-pointer appearance-none truncate border-admin-gray-200 bg-admin-surface pl-3 text-[13px] font-medium text-admin-gray-700 hover:border-admin-gray-300 focus:outline-none focus-visible:ring-4 focus-visible:ring-admin-accent/10 ${
-              hasCategory ? 'pr-14' : 'pr-8'
-            }`}
-          >
-            <option value="">Todas las categorías</option>
-            {categories.map((root) => (
-              <optgroup key={root.id} label={root.name}>
-                <option value={root.id}>{root.name} (todas)</option>
-                {root.children.map((child) => (
-                  <option key={child.id} value={child.id}>
-                    {child.name}
-                  </option>
-                ))}
-              </optgroup>
-            ))}
-          </select>
-          {hasCategory && (
-            <button
-              type="button"
-              onClick={() => onCategoryChange(null)}
-              aria-label="Quitar filtro de categoría"
-              title="Quitar filtro"
-              className="absolute right-7 top-1/2 flex size-6 -translate-y-1/2 items-center justify-center rounded-md text-admin-gray-500 hover:bg-admin-hover hover:text-admin-ink"
-            >
-              <X size={13} strokeWidth={2} aria-hidden="true" />
-            </button>
-          )}
-          <ChevronDown
-            size={14}
-            strokeWidth={2}
-            aria-hidden="true"
-            className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-admin-gray-500"
-          />
-        </div>
+        {/* Categorías: la principal marca y desmarca sus subcategorías */}
+        <CategoryMultiSelect tree={categories} value={categoryIds} onChange={onCategoryChange} />
 
         {/* Estado: pastillas con contador */}
         <div role="radiogroup" aria-label="Estado de los productos" className="flex gap-1.5">
