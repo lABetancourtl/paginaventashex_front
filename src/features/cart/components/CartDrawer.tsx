@@ -11,7 +11,9 @@ import ProductPrice from '../../catalog/components/ProductPrice'
 import ConfirmDialog from '../../../components/ConfirmDialog'
 import { primaryButtonClass } from '../../../components/formStyles'
 import { cloudinaryUrl } from '../../../utils/cloudinary'
-import { formatCOP } from '../../../utils/formatters'
+import { AnimatePresence, m } from 'motion/react'
+import RollingNumber from '../../../components/RollingNumber'
+import FreeShippingBar from './FreeShippingBar'
 
 const stepButtonClass =
   'flex size-8 items-center justify-center text-ink transition-colors hover:bg-line/40 disabled:cursor-not-allowed disabled:opacity-35'
@@ -31,14 +33,24 @@ function CartLine({ item, error, isBusy, onQuantity, onRemove, onNavigate }: Car
   const productHref = `/producto/${item.productId}`
 
   return (
-    <li className="flex gap-3.5 py-4">
+    // Al quitarla de la bolsa, la línea se desvanece y se cierra el hueco (no salta de golpe)
+    <m.li
+      className="flex gap-3.5 overflow-hidden py-4"
+      exit={{ opacity: 0, height: 0, paddingTop: 0, paddingBottom: 0 }}
+      transition={{ duration: 0.28 }}
+    >
       <Link
         to={productHref}
         onClick={onNavigate}
         className="flex aspect-[4/5] w-20 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-surface-soft"
       >
         {item.productImageUrl ? (
-          <img src={cloudinaryUrl(item.productImageUrl, 200)} alt="" loading="lazy" className="size-full object-cover" />
+          <img
+            src={cloudinaryUrl(item.productImageUrl, 200)}
+            alt=""
+            loading="lazy"
+            className="size-full object-cover"
+          />
         ) : (
           <ImageOff size={20} strokeWidth={1.25} aria-hidden="true" className="text-ink-muted/50" />
         )}
@@ -101,7 +113,7 @@ function CartLine({ item, error, isBusy, onQuantity, onRemove, onNavigate }: Car
             </button>
           </div>
           <span className={`text-sm font-bold tabular-nums transition-opacity ${isBusy ? 'opacity-50' : ''}`}>
-            {formatCOP(item.subtotal)}
+            <RollingNumber value={item.subtotal} currency />
           </span>
         </div>
 
@@ -111,7 +123,7 @@ function CartLine({ item, error, isBusy, onQuantity, onRemove, onNavigate }: Car
           </p>
         )}
       </div>
-    </li>
+    </m.li>
   )
 }
 
@@ -239,25 +251,32 @@ function CartDrawer() {
   } else {
     content = (
       <>
+        {/* Fija arriba de la lista: es lo primero que ve el cliente y no se va al desplazar */}
+        <FreeShippingBar total={cart.data.total} className="shrink-0 border-b border-line px-5 py-3" />
         <ul className="min-h-0 flex-1 divide-y divide-line overflow-y-auto px-5">
-          {items.map((item) => (
-            <CartLine
-              key={item.id}
-              item={item}
-              error={errors[item.id]}
-              isBusy={busyIds.has(item.id)}
-              onQuantity={(quantity) => changeQuantity(item, quantity)}
-              onRemove={() => remove(item)}
-              onNavigate={close}
-            />
-          ))}
+          {/* initial={false}: al abrir la bolsa las líneas ya están; solo se anima la salida */}
+          <AnimatePresence initial={false}>
+            {items.map((item) => (
+              <CartLine
+                key={item.id}
+                item={item}
+                error={errors[item.id]}
+                isBusy={busyIds.has(item.id)}
+                onQuantity={(quantity) => changeQuantity(item, quantity)}
+                onRemove={() => remove(item)}
+                onNavigate={close}
+              />
+            ))}
+          </AnimatePresence>
         </ul>
 
         <div className="shrink-0 space-y-3 border-t border-line px-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] pt-4">
           <div className="flex items-baseline justify-between">
             <span className="text-sm font-bold uppercase tracking-wide">Total</span>
-            <span className={`text-lg font-bold tabular-nums transition-opacity ${cart.isFetching ? 'opacity-50' : ''}`}>
-              {formatCOP(cart.data.total)}
+            <span
+              className={`text-lg font-bold tabular-nums transition-opacity ${cart.isFetching ? 'opacity-50' : ''}`}
+            >
+              <RollingNumber value={cart.data.total} currency />
             </span>
           </div>
           <p className="text-xs text-ink-muted">

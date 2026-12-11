@@ -5,9 +5,10 @@ import AdminGate from '../components/AdminGate'
 import AdminSidebar from '../components/AdminSidebar'
 import AdminTopBar from '../components/AdminTopBar'
 import AdminToaster from '../toast/AdminToaster'
-import PageLoader from '../../layouts/PageLoader'
+import Seo from '../../components/Seo'
 import type { RouteHandle } from '../../routes/routeHandle'
 import { AdminThemeContext, useAdminThemeState, useApplyAdminTheme } from '../theme/adminTheme'
+import { LazyMotion, domMax } from 'motion/react'
 
 const COLLAPSED_KEY = 'admin-sidebar-collapsed'
 
@@ -46,8 +47,10 @@ function AdminLayout() {
 
   return (
     <AdminThemeContext value={themeState}>
-      {/* Fuera de AdminGate: también debe ocultarse en "Verificando acceso" o "Sin permiso" */}
-      <PageLoader />
+      <Seo title="Administración" noindex />
+      {/* El panel suma las animaciones de layout de motion (pestaña activa que se desliza,
+          avisos que se reacomodan). Este archivo se carga aparte: la tienda no las descarga */}
+      <LazyMotion features={domMax}>
       <AdminGate>
         <AdminToaster>
           <div style={layoutStyle} className="min-h-screen bg-admin-bg text-admin-ink md:flex md:items-start">
@@ -68,6 +71,7 @@ function AdminLayout() {
         </AdminToaster>
         <ScrollRestoration />
       </AdminGate>
+      </LazyMotion>
     </AdminThemeContext>
   )
 }

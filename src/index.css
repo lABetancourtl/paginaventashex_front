@@ -595,3 +595,10 @@ html[data-home-intro] [data-site-header] .brand-logo {
     transform: none !important;
   }
 }
+
+/* Hoja de "Agregar" en celular (QuickAddSheet): Headless UI le pone overflow: hidden al <html> para
+   bloquear el scroll, y en los navegadores móviles eso hace saltar la página (la barra de direcciones
+   se recalcula). Con esta hoja el scroll se bloquea con touch-action: none en el fondo y en la hoja */
+html:has([data-quick-add-sheet]) {
+  overflow: visible !important;
+}

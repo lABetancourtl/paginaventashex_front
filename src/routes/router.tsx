@@ -13,6 +13,7 @@ import AddressEditPage from '../pages/AddressEditPage'
 import AccountHomePage from '../pages/AccountHomePage'
 import CategoryPage from '../pages/CategoryPage'
 import ProductDetailPage from '../pages/ProductDetailPage'
+import ContentPage from '../pages/ContentPage'
 import { lazy, Suspense } from 'react'
 
 // ─── Panel de administración: se descarga solo al entrar a /admin ───
@@ -30,6 +31,8 @@ const AdminInventoryMovementsPage = lazy(() => import('../admin/pages/AdminInven
 const AdminCartsPage = lazy(() => import('../admin/pages/AdminCartsPage'))
 const AdminCartDemandPage = lazy(() => import('../admin/pages/AdminCartDemandPage'))
 const AdminCartDetailPage = lazy(() => import('../admin/pages/AdminCartDetailPage'))
+const AdminContentPage = lazy(() => import('../admin/pages/AdminContentPage'))
+const AdminShippingPage = lazy(() => import('../admin/pages/AdminShippingPage'))
 
 export const router = createBrowserRouter([
   {
@@ -47,6 +50,8 @@ export const router = createBrowserRouter([
         element: <ProductDetailPage />,
         handle: { fullWidth: true, hideHeaderOnScroll: true },
       },
+      // Páginas de texto del footer (las crea y edita el admin)
+      { path: 'info/:slug', element: <ContentPage /> },
 
       // Rutas para cualquier usuario con sesión
       {
@@ -95,9 +100,11 @@ export const router = createBrowserRouter([
       { path: 'carritos/demanda', element: <AdminCartDemandPage /> },
       { path: 'carritos/:id', element: <AdminCartDetailPage /> },
       { path: 'pedidos', element: <AdminPlaceholderPage title="Pedidos" /> },
+      { path: 'pedidos/envios', element: <AdminShippingPage /> },
       // Destino de los enlaces "Pedido #123" del historial de stock, hasta que exista el detalle
       { path: 'pedidos/:id', element: <AdminPlaceholderPage title="Pedido" /> },
       { path: 'estadisticas', element: <AdminAnalyticsPage /> },
+      { path: 'contenido', element: <AdminContentPage /> },
     ],
   },
 ])

@@ -3,12 +3,13 @@ import { useProfile } from '../features/profile/hooks/useProfile'
 import ProfileDetails from '../features/profile/components/ProfileDetails'
 import AccountSectionHeader from '../features/account/components/AccountSectionHeader'
 import { accountCardClass, accountLinkClass } from '../features/account/accountStyles'
+import { AccountDetailsSkeleton } from '../features/account/components/AccountSkeletons'
 
 function ProfilePage() {
   const { data: profile, isPending, error } = useProfile()
 
   if (isPending) {
-    return <p className="text-ink-muted">Cargando tu perfil...</p>
+    return <AccountDetailsSkeleton />
   }
 
   if (error) {

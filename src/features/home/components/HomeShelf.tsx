@@ -3,6 +3,7 @@ import { ArrowRight } from 'lucide-react'
 import ProductCard from '../../catalog/components/ProductCard'
 import { categoryPath } from '../../catalog/catalogNav'
 import type { HomeProductCard } from '../types'
+import RevealItem from '../../../components/motion/RevealItem'
 
 interface HomeShelfProps {
   title: string | null
@@ -44,10 +45,10 @@ function HomeShelf({ title, viewAllSlug, viewAllName, products }: HomeShelfProps
 
       {/* Siempre 4 columnas en computador: con menos tarjetas, quedan a la izquierda */}
       <ul className="grid grid-cols-2 gap-x-3 gap-y-8 md:grid-cols-4 md:gap-x-4">
-        {products.map((product) => (
-          <li key={product.id}>
+        {products.map((product, index) => (
+          <RevealItem key={product.id} index={index}>
             <ProductCard product={product} />
-          </li>
+          </RevealItem>
         ))}
       </ul>
     </section>

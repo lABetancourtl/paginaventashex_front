@@ -31,6 +31,7 @@ import ViewsBar from '../components/analytics/ViewsBar'
 import RealtimeStrip from '../components/analytics/RealtimeStrip'
 import AudienceCards from '../components/analytics/AudienceCards'
 import { adminInputClass, adminSecondaryButtonClass } from '../adminStyles'
+import RollingNumber from '../../components/RollingNumber'
 
 // ─── Colores de las gráficas (los del panel) ────────────────
 // Variables CSS: cambian solas con el modo oscuro
@@ -127,21 +128,21 @@ function KpiRow({ current, previous, period }: { current: TrafficTotals; previou
       <KpiCard
         title="Visitantes"
         icon={Users}
-        value={formatNumber(current.visitors)}
+        value={<RollingNumber value={current.visitors} intro />}
         trend={trend(current.visitors, previous.visitors)}
         period={period}
       />
       <KpiCard
         title="Visitas"
         icon={MousePointerClick}
-        value={formatNumber(current.visits)}
+        value={<RollingNumber value={current.visits} intro />}
         trend={trend(current.visits, previous.visits)}
         period={period}
       />
       <KpiCard
         title="Páginas vistas"
         icon={Eye}
-        value={formatNumber(current.pageviews)}
+        value={<RollingNumber value={current.pageviews} intro />}
         trend={trend(current.pageviews, previous.pageviews)}
         period={`${current.pagesPerVisit.toLocaleString('es-CO')} por visita`}
       />

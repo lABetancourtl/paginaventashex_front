@@ -1,7 +1,10 @@
 import { useId, useRef, useState } from 'react'
 import type { KeyboardEvent } from 'react'
 import AccordionItem from '../../../components/AccordionItem'
-import { returnsInfo, shippingInfo } from '../../../config/storeInfo'
+import { Skeleton, SkeletonRegion } from '../../../components/Skeleton'
+import MarkdownContent from '../../content/components/MarkdownContent'
+import { useContentPage } from '../../content/hooks/useContent'
+import { PRODUCT_RETURNS_SLUG, PRODUCT_SHIPPING_SLUG } from '../../content/types'
 
 const TABS = [
   { id: 'about', label: 'Sobre el producto' },
@@ -15,6 +18,22 @@ interface ProductInfoTabsProps {
   description: string | null
 }
 
+// Textos de Envíos y Devoluciones: los edita el admin (Contenido → Páginas y textos)
+function StoreText({ slug }: { slug: string }) {
+  const page = useContentPage(slug)
+  if (page.isPending) {
+    return (
+      <SkeletonRegion className="block space-y-2">
+        <Skeleton className="h-2.5 w-full" />
+        <Skeleton className="h-2.5 w-11/12" />
+        <Skeleton className="h-2.5 w-2/3" />
+      </SkeletonRegion>
+    )
+  }
+  if (page.error) return <p>No pudimos cargar esta información. Intenta de nuevo más tarde.</p>
+  return <MarkdownContent>{page.data.body}</MarkdownContent>
+}
+
 // Contenido de cada opción: el mismo en las pestañas y en el acordeón
 function renderPanel(id: TabId, description: string | null) {
   switch (id) {
@@ -25,23 +44,9 @@ function renderPanel(id: TabId, description: string | null) {
         <p>Pronto agregaremos más información sobre este producto.</p>
       )
     case 'shipping':
-      return (
-        <ul className="list-disc space-y-1.5 pl-5">
-          {shippingInfo.map((line) => (
-            <li key={line}>{line}</li>
-          ))}
-        </ul>
-      )
+      return <StoreText slug={PRODUCT_SHIPPING_SLUG} />
     case 'returns':
-      return (
-        <div className="space-y-3">
-          {returnsInfo.map((item) => (
-            <p key={item.label}>
-              <strong className="font-semibold text-ink">{item.label}:</strong> {item.text}
-            </p>
-          ))}
-        </div>
-      )
+      return <StoreText slug={PRODUCT_RETURNS_SLUG} />
   }
 }
 

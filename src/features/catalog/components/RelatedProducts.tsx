@@ -3,6 +3,8 @@ import { ArrowRight } from 'lucide-react'
 import { useProductSearch } from '../hooks/useProductSearch'
 import { categoryPath } from '../catalogNav'
 import ProductCard from './ProductCard'
+import ProductGridSkeleton, { PRODUCT_GRID_CLASS } from './ProductGridSkeleton'
+import RevealItem from '../../../components/motion/RevealItem'
 
 const MAX_PRODUCTS = 4
 
@@ -55,26 +57,13 @@ function RelatedProducts({ subcategorySlug, categorySlug, excludeId }: RelatedPr
       </div>
 
       {isPending ? (
-        // Esqueleto mientras llegan los productos
-        <div
-          aria-label="Cargando"
-          aria-busy="true"
-          className="grid animate-pulse grid-cols-2 gap-x-3 gap-y-6 md:grid-cols-4 md:gap-x-4"
-        >
-          {Array.from({ length: MAX_PRODUCTS }, (_, index) => (
-            <div key={index}>
-              <div className="aspect-square rounded-xl bg-ink/5" />
-              <div className="mt-3 h-3 w-3/4 bg-ink/5" />
-              <div className="mt-2 h-3 w-1/3 bg-ink/5" />
-            </div>
-          ))}
-        </div>
+        <ProductGridSkeleton count={MAX_PRODUCTS} />
       ) : (
-        <ul className="grid grid-cols-2 gap-x-3 gap-y-6 md:grid-cols-4 md:gap-x-4">
-          {products.map((product) => (
-            <li key={product.id}>
+        <ul className={PRODUCT_GRID_CLASS}>
+          {products.map((product, index) => (
+            <RevealItem key={product.id} index={index}>
               <ProductCard product={product} />
-            </li>
+            </RevealItem>
           ))}
         </ul>
       )}

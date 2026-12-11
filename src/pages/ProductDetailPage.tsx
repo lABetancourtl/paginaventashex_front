@@ -1,8 +1,10 @@
 import { Link, useParams } from 'react-router'
 import type { CSSProperties } from 'react'
 import { ApiRequestError } from '../api/client'
-import { SITE_NAME } from '../config/site'
+import Seo from '../components/Seo'
+import { formatCOP } from '../utils/formatters'
 import ProductGallery from '../features/catalog/components/ProductGallery'
+import ProductDetailSkeleton from '../features/catalog/components/ProductDetailSkeleton'
 import ProductPrice from '../features/catalog/components/ProductPrice'
 import { useCategoryTree } from '../features/catalog/hooks/useCategoryTree'
 import { useProduct } from '../features/catalog/hooks/useProduct'
@@ -12,6 +14,7 @@ import type { ProductDetail } from '../features/catalog/types'
 import ProductInfoTabs from '../features/catalog/components/ProductInfoTabs'
 import RelatedProducts from '../features/catalog/components/RelatedProducts'
 import ProductPurchasePanel from '../features/catalog/components/ProductPurchasePanel'
+import ProductJsonLd from '../features/catalog/components/ProductJsonLd'
 import { useElementHeight } from '../hooks/useElementHeight'
 
 // La galería: las imágenes de media ordenadas, o las del catálogo si no hay
@@ -38,7 +41,7 @@ function ProductDetailPage() {
 
   const notFound = (
     <section className="px-4 py-16 text-center">
-      <title>{`Producto no encontrado | ${SITE_NAME}`}</title>
+      <Seo title="Producto no encontrado" noindex />
       <h1 className="text-lg font-extrabold uppercase tracking-wide">Producto no encontrado</h1>
       <p className="mt-2 text-ink-muted">Es posible que ya no esté disponible.</p>
       <Link to="/" className="mt-4 inline-block text-sm underline underline-offset-4">
@@ -50,7 +53,7 @@ function ProductDetailPage() {
   if (!isValidId) return notFound
 
   if (product.isPending) {
-    return <p className="px-4 text-ink-muted">Cargando producto...</p>
+    return <ProductDetailSkeleton />
   }
 
   if (product.error) {
@@ -63,11 +66,22 @@ function ProductDetailPage() {
   const item = product.data
   const images = getGalleryImages(item)
   const context = tree.data ? findCategoryContextById(tree.data, item.categoryId) : null
+  // Sin descripción cargada en el admin, se arma una con los datos visibles
+  const description =
+    item.description?.trim() ||
+    `${item.name} en ${item.categoryName}. ${formatCOP(item.finalPrice)}. Envíos a toda Colombia.`
 
   return (
     <>
       <article className="px-4 pt-4 md:grid md:grid-cols-[minmax(0,1.4fr)_minmax(20rem,1fr)] md:gap-8 md:px-10 md:pt-6 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] lg:gap-10">
-        <title>{`${item.name} | ${SITE_NAME}`}</title>
+        <Seo
+          title={item.name}
+          description={description}
+          path={`/producto/${item.id}`}
+          image={images[0]}
+          type="product"
+        />
+        <ProductJsonLd product={item} images={images} context={context} />
 
         <ProductGallery images={images} productName={item.name} />
 

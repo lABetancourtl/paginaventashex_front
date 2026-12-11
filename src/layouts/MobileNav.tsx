@@ -38,7 +38,7 @@ function MobileNav() {
         isOpen={isOpen}
         onClose={close}
         ariaLabel="Menú principal"
-        size="fullscreen"
+        size="drawer"
         showCloseButton={false}
         topBar={
           <ModalTopBar onClose={close} closeLabel="Cerrar menú">

@@ -4,6 +4,7 @@ import { useSetPrincipalAddress } from '../features/addresses/hooks/useAddressMu
 import AddressCard from '../features/addresses/components/AddressCard'
 import AccountSectionHeader from '../features/account/components/AccountSectionHeader'
 import { accountCardClass, accountPrimaryButtonClass } from '../features/account/accountStyles'
+import { AddressListSkeleton } from '../features/account/components/AccountSkeletons'
 
 function AddressesPage() {
   const { data: addresses, isPending, error } = useAddresses()
@@ -11,7 +12,7 @@ function AddressesPage() {
 
   let content
   if (isPending) {
-    content = <p className="py-10 text-center text-ink-muted">Cargando tus direcciones...</p>
+    content = <AddressListSkeleton />
   } else if (error) {
     content = <p className="py-10 text-center text-danger">{error.message}</p>
   } else {

@@ -1,4 +1,4 @@
-import { ChartNoAxesCombined, FolderTree, LayoutDashboard, LayoutTemplate, Package, Receipt, ShoppingCart, Warehouse } from 'lucide-react'
+import { ChartNoAxesCombined, FileText, FolderTree, LayoutDashboard, LayoutTemplate, Package, Receipt, ShoppingCart, Warehouse } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 
 export interface AdminLink {
@@ -63,10 +63,20 @@ export const adminLinks: AdminLink[] = [
     icon: LayoutTemplate,
   },
   {
+    to: '/admin/contenido',
+    label: 'Contenido',
+    description: 'Contacto, redes, páginas del footer y textos del producto.',
+    icon: FileText,
+  },
+  {
     to: '/admin/pedidos',
     label: 'Pedidos',
     description: 'Revisa los pedidos y cambia su estado.',
     icon: Receipt,
+    children: [
+      { to: '/admin/pedidos', label: 'Pedidos', end: true },
+      { to: '/admin/pedidos/envios', label: 'Envíos' },
+    ],
   },
   {
     to: '/admin/estadisticas',

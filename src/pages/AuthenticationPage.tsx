@@ -9,6 +9,7 @@ import NewPasswordForm from '../features/profile/components/NewPasswordForm'
 import type { SetPasswordRequest } from '../features/profile/types'
 import AccountSectionHeader from '../features/account/components/AccountSectionHeader'
 import { accountCardClass, accountPrimaryButtonClass } from '../features/account/accountStyles'
+import { AccountDetailsSkeleton } from '../features/account/components/AccountSkeletons'
 
 type Mode = 'view' | 'set' | 'change'
 
@@ -66,7 +67,7 @@ function AuthenticationPage() {
 
   // ─── Estados de carga ─────────────────────────────────────
   if (isPending) {
-    return <p className="text-ink-muted">Cargando...</p>
+    return <AccountDetailsSkeleton label="Cargando" />
   }
 
   if (error) {

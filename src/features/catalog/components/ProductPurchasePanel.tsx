@@ -1,11 +1,18 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useCartUi } from '../../cart/context/CartUiContext'
 import { useAddToCart } from '../../cart/hooks/useCart'
 import { findVariant, getColorOptions, getSizeOptions, isAvailable } from '../variants'
 import type { ProductDetail } from '../types'
 import { ColorPicker, SizePicker } from './VariantSelector'
+import AddedOverlay from './AddedOverlay'
+import type { AddedPhase } from './AddedOverlay'
+import { m } from 'motion/react'
+import { TAP_PRESS, TAP_TRANSITION } from '../../../components/motion/tap'
 
 const LOW_STOCK = 5
+// Cuánto se ve "Agregado" en el botón antes de volver a "Agregar a la bolsa"
+const ADDED_VISIBLE_MS = 1800
+const ADDED_LEAVE_MS = 450
 
 interface ProductPurchasePanelProps {
   product: ProductDetail
@@ -41,13 +48,35 @@ function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
   const selected = findVariant(variants, sizeId, colorId)
 
   // ─── Agregar a la bolsa ───────────────────────────────────
-  // Con o sin sesión: los invitados también tienen bolsa (con su token de carrito)
+  // Con o sin sesión: los invitados también tienen bolsa (con su token de carrito).
+  // La bolsa NO se abre sola: el botón confirma con "Agregado" y el cliente sigue comprando;
+  // debajo queda un acceso a "Ver bolsa" por si quiere revisarla
   const { open: openCart } = useCartUi()
   const addToCart = useAddToCart()
+  const [phase, setPhase] = useState<AddedPhase>(null)
+  const [addedLabel, setAddedLabel] = useState('')
+
+  useEffect(() => {
+    if (phase === null) return
+    const timer = setTimeout(
+      () => setPhase(phase === 'in' ? 'out' : null),
+      phase === 'in' ? ADDED_VISIBLE_MS : ADDED_LEAVE_MS,
+    )
+    return () => clearTimeout(timer)
+  }, [phase])
 
   const handleAdd = () => {
     if (!selected) return
-    addToCart.mutate({ variantId: selected.id, quantity: 1 }, { onSuccess: openCart })
+    const variant = selected
+    addToCart.mutate(
+      { variantId: variant.id, quantity: 1 },
+      {
+        onSuccess: () => {
+          setAddedLabel([variant.sizeName, colors.length > 1 ? variant.colorName : null].filter(Boolean).join(' · '))
+          setPhase('in')
+        },
+      },
+    )
   }
 
   // ─── Disponibilidad ───────────────────────────────────────
@@ -70,7 +99,7 @@ function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
   else if (selected && selected.stock <= 0) buttonLabel = 'Agotado'
   else if (addToCart.isPending) buttonLabel = 'Agregando...'
 
-  const canAdd = product.inStock && selected !== null && selected.stock > 0 && !addToCart.isPending
+  const canAdd = product.inStock && selected !== null && selected.stock > 0 && !addToCart.isPending && phase === null
 
   return (
     <div className="space-y-5">
@@ -95,14 +124,51 @@ function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
           {stockText}
         </p>
 
-        <button
+        <m.button
           type="button"
           onClick={handleAdd}
           disabled={!canAdd}
-          className="h-[3.125rem] w-full rounded-lg bg-footer px-6 text-xs font-bold uppercase tracking-[0.08em] text-white hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
+          whileTap={canAdd ? TAP_PRESS : undefined}
+          transition={TAP_TRANSITION}
+          // Mientras se ve "Agregado" el botón no se atenúa (está deshabilitado solo para no duplicar)
+          className={`relative h-[3.125rem] w-full overflow-hidden rounded-lg bg-footer px-6 text-xs font-bold uppercase tracking-[0.08em] text-white hover:opacity-90 disabled:cursor-not-allowed ${
+            phase ? '' : 'disabled:opacity-60'
+          }`}
         >
-          {buttonLabel}
-        </button>
+          <span className="transition-opacity duration-150" style={{ opacity: phase ? 0 : 1 }}>
+            {buttonLabel}
+          </span>
+          <AddedOverlay
+            phase={phase}
+            label={addedLabel}
+            title="AGREGADO"
+            titleClass="text-xs font-bold tracking-[0.08em]"
+            checkClass="size-6"
+            tone="header"
+          />
+        </m.button>
+
+        <p role="status" className="sr-only">
+          {phase === 'in' ? `Agregado a la bolsa${addedLabel ? `: ${addedLabel}` : ''}` : ''}
+        </p>
+
+        {/* Acceso a la bolsa tras agregar, sin abrirla a la fuerza.
+            Su espacio está reservado siempre (alto fijo): al aparecer solo se funde,
+            así no empuja hacia abajo lo que hay debajo. invisible = tampoco se enfoca con Tab */}
+        <p
+          className={`h-4 text-center text-xs leading-4 text-ink-muted transition-[opacity,visibility] duration-300 motion-reduce:transition-none ${
+            addToCart.isSuccess ? 'visible opacity-100' : 'invisible opacity-0'
+          }`}
+        >
+          Producto agregado a tu bolsa.{' '}
+          <button
+            type="button"
+            onClick={openCart}
+            className="font-bold text-header underline underline-offset-2 hover:opacity-75"
+          >
+            Ver bolsa
+          </button>
+        </p>
 
         {/* Mensaje del backend tal cual (ej: "No hay suficiente stock. Stock disponible: 3.") */}
         {addToCart.error && (

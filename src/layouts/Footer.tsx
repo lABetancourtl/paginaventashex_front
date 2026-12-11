@@ -2,15 +2,11 @@ import { useState } from 'react'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import { Minus, Plus } from 'lucide-react'
-import {
-  SITE_NAME,
-  aboutLinks,
-  contactInfo,
-  helpLinks,
-  legalLinks,
-  socialLinks,
-} from '../config/site'
-import type { FooterLink } from '../config/site'
+import { SITE_NAME } from '../config/site'
+import { useContentLinks, useStoreSettings } from '../features/content/hooks/useContent'
+import { buildSocialLinks, formatWhatsapp, whatsappHref } from '../features/content/storeContact'
+import { contentPagePath } from '../features/content/types'
+import type { ContentGroup, ContentPageLink } from '../features/content/types'
 
 const linkClass =
   'block py-1 text-xs font-bold uppercase tracking-wide text-white/80 hover:text-white focus-visible:outline-white'
@@ -57,13 +53,13 @@ function FooterSection({ id, title, children }: FooterSectionProps) {
   )
 }
 
-function FooterLinkList({ links }: { links: FooterLink[] }) {
+function FooterLinkList({ links }: { links: ContentPageLink[] }) {
   return (
     <ul>
       {links.map((link) => (
-        <li key={link.to}>
-          <Link to={link.to} className={linkClass}>
-            {link.label}
+        <li key={link.slug}>
+          <Link to={contentPagePath(link.slug)} className={linkClass}>
+            {link.title}
           </Link>
         </li>
       ))}
@@ -74,6 +70,14 @@ function FooterLinkList({ links }: { links: FooterLink[] }) {
 // ─── El footer completo ─────────────────────────────────────
 function Footer() {
   const year = new Date().getFullYear()
+  // Páginas, contacto y redes los edita el admin (Contenido)
+  const settings = useStoreSettings().data
+  const links = useContentLinks().data ?? []
+  const byGroup = (group: ContentGroup) => links.filter((link) => link.group === group)
+  const aboutLinks = byGroup('About')
+  const helpLinks = byGroup('Help')
+  const legalLinks = byGroup('Legal')
+  const socialLinks = settings ? buildSocialLinks(settings) : []
 
   return (
     <footer className="rounded-t-3xl bg-footer text-white">
@@ -97,38 +101,47 @@ function Footer() {
         </ul>
 
         <div className="mt-10 md:grid md:grid-cols-3 md:gap-10">
-          <FooterSection id="footer-about" title="Sobre la marca">
-            <FooterLinkList links={aboutLinks} />
-          </FooterSection>
+          {aboutLinks.length > 0 && (
+            <FooterSection id="footer-about" title="Sobre la marca">
+              <FooterLinkList links={aboutLinks} />
+            </FooterSection>
+          )}
 
-          <FooterSection id="footer-help" title="Ayuda">
-            <FooterLinkList links={helpLinks} />
-          </FooterSection>
+          {helpLinks.length > 0 && (
+            <FooterSection id="footer-help" title="Ayuda">
+              <FooterLinkList links={helpLinks} />
+            </FooterSection>
+          )}
 
           <FooterSection id="footer-contact" title="Contacto">
+            {/* Solo los datos que el admin haya llenado */}
             <address className="space-y-1 text-xs font-bold uppercase not-italic tracking-wide text-white/80">
-              <p>{contactInfo.companyName}</p>
-              <p>NIT: {contactInfo.nit}</p>
-              <p>
-                WhatsApp:{' '}
-                <a
-                  href={contactInfo.whatsappHref}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="hover:text-white focus-visible:outline-white"
-                >
-                  {contactInfo.whatsappDisplay}
-                </a>
-              </p>
-              <p>{contactInfo.address}</p>
-              <p>
-                <a
-                  href={`mailto:${contactInfo.email}`}
-                  className="normal-case hover:text-white focus-visible:outline-white"
-                >
-                  {contactInfo.email}
-                </a>
-              </p>
+              {settings?.companyName && <p>{settings.companyName}</p>}
+              {settings?.nit && <p>NIT: {settings.nit}</p>}
+              {settings?.whatsappNumber && (
+                <p>
+                  WhatsApp:{' '}
+                  <a
+                    href={whatsappHref(settings.whatsappNumber)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="hover:text-white focus-visible:outline-white"
+                  >
+                    {formatWhatsapp(settings.whatsappNumber)}
+                  </a>
+                </p>
+              )}
+              {settings?.address && <p>{settings.address}</p>}
+              {settings?.email && (
+                <p>
+                  <a
+                    href={`mailto:${settings.email}`}
+                    className="normal-case hover:text-white focus-visible:outline-white"
+                  >
+                    {settings.email}
+                  </a>
+                </p>
+              )}
             </address>
           </FooterSection>
         </div>
@@ -142,9 +155,9 @@ function Footer() {
           </p>
           <ul className="flex gap-6">
             {legalLinks.map((link) => (
-              <li key={link.to}>
-                <Link to={link.to} className="hover:text-white focus-visible:outline-white">
-                  {link.label}
+              <li key={link.slug}>
+                <Link to={contentPagePath(link.slug)} className="hover:text-white focus-visible:outline-white">
+                  {link.title}
                 </Link>
               </li>
             ))}
