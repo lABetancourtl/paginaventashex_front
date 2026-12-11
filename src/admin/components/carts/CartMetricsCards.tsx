@@ -5,11 +5,13 @@ import type { ReactNode } from 'react'
 import { useAdminCartMetrics } from '../../../features/adminCarts/hooks/useAdminCarts'
 import { ABANDONED_DAYS_OPTIONS } from '../../../features/adminCarts/types'
 import { formatCOP } from '../../../utils/formatters'
+import { m } from 'motion/react'
+import RollingNumber from '../../../components/RollingNumber'
 
 interface MetricCardProps {
   title: string
   icon: LucideIcon
-  value: string | null
+  value: ReactNode // null = cargando
   children?: ReactNode
   isFetching?: boolean
 }
@@ -46,8 +48,19 @@ function SplitBar({ user, guest, format }: { user: number; guest: number; format
       <div aria-hidden="true" className="flex h-1.5 overflow-hidden rounded-full bg-admin-gray-100">
         {total > 0 && (
           <>
-            <span className="bg-admin-accent" style={{ width: `${userPercent}%` }} />
-            <span className="bg-admin-gray-400" style={{ width: `${100 - userPercent}%` }} />
+            {/* Las dos partes crecen desde cero al aparecer */}
+            <m.span
+              className="bg-admin-accent"
+              initial={{ width: 0 }}
+              animate={{ width: `${userPercent}%` }}
+              transition={{ duration: 0.6, ease: [0.2, 0.8, 0.2, 1] }}
+            />
+            <m.span
+              className="bg-admin-gray-400"
+              initial={{ width: 0 }}
+              animate={{ width: `${100 - userPercent}%` }}
+              transition={{ duration: 0.6, delay: 0.1, ease: [0.2, 0.8, 0.2, 1] }}
+            />
           </>
         )}
       </div>
@@ -89,7 +102,7 @@ function CartMetricsCards({ abandonedDays, onAbandonedDaysChange }: CartMetricsC
 
   return (
     <div className="mb-5 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-      <MetricCard title="Carritos activos" icon={ShoppingCart} value={data ? count(data.activeCarts) : null}>
+      <MetricCard title="Carritos activos" icon={ShoppingCart} value={data ? <RollingNumber value={data.activeCarts} intro /> : null}>
         {data && (
           <>
             <p className="text-xs text-admin-gray-500">{count(data.totalUnits)} unidades en total</p>
@@ -98,7 +111,7 @@ function CartMetricsCards({ abandonedDays, onAbandonedDaysChange }: CartMetricsC
         )}
       </MetricCard>
 
-      <MetricCard title="Valor en carritos" icon={Wallet} value={data ? formatCOP(data.totalValue) : null}>
+      <MetricCard title="Valor en carritos" icon={Wallet} value={data ? <RollingNumber value={data.totalValue} currency intro /> : null}>
         {data && (
           <>
             <p className="text-xs text-admin-gray-500">Dinero potencial aún sin comprar</p>
@@ -107,14 +120,14 @@ function CartMetricsCards({ abandonedDays, onAbandonedDaysChange }: CartMetricsC
         )}
       </MetricCard>
 
-      <MetricCard title="Ticket promedio" icon={Tag} value={data ? formatCOP(data.averageValue) : null}>
+      <MetricCard title="Ticket promedio" icon={Tag} value={data ? <RollingNumber value={data.averageValue} currency intro /> : null}>
         {data && <SplitBar user={data.userCartsAverageValue} guest={data.guestCartsAverageValue} format={formatCOP} />}
       </MetricCard>
 
       <MetricCard
         title="Abandonados"
         icon={Clock}
-        value={data ? count(data.abandonedCarts) : null}
+        value={data ? <RollingNumber value={data.abandonedCarts} intro /> : null}
         isFetching={metrics.isPlaceholderData}
       >
         <div role="radiogroup" aria-label="Días sin actividad" className="flex gap-1">

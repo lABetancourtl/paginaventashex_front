@@ -5,6 +5,7 @@ import { useCreateAddress } from '../features/addresses/hooks/useAddressMutation
 import { emptyAddressFormValues } from '../features/addresses/addressForm'
 import { useProfile } from '../features/profile/hooks/useProfile'
 import type { AddressRequest } from '../features/addresses/types'
+import { AccountFormSkeleton } from '../features/account/components/AccountSkeletons'
 
 function AddressCreatePage() {
   const navigate = useNavigate()
@@ -19,7 +20,7 @@ function AddressCreatePage() {
 
   // Esperamos el perfil para precargar el nombre de quien recibe
   if (isPending) {
-    return <p className="text-ink-muted">Cargando...</p>
+    return <AccountFormSkeleton fields={6} />
   }
 
   const defaultNombre = [profile?.nombre, profile?.apellido].filter(Boolean).join(' ')

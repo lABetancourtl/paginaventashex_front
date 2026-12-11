@@ -1,9 +1,18 @@
 import { productBenefits } from '../../../config/storeInfo'
+import { useFreeShippingThreshold } from '../../shipping/hooks/useShipping'
+import { formatCOP } from '../../../utils/formatters'
 
 function ProductBenefits() {
+  // El beneficio de envío gratis usa el monto que define el admin; sin envío gratis, no se muestra
+  const threshold = useFreeShippingThreshold()
+  const benefits = productBenefits.flatMap((benefit) => {
+    if (benefit.id !== 'free-shipping') return [benefit]
+    return threshold ? [{ ...benefit, text: `En compras desde ${formatCOP(threshold)}.` }] : []
+  })
+
   return (
     <ul className="space-y-4">
-      {productBenefits.map(({ icon: Icon, title, text }) => (
+      {benefits.map(({ icon: Icon, title, text }) => (
         <li key={title} className="flex items-start gap-4">
           <Icon
             size={24}

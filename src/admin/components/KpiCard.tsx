@@ -1,17 +1,18 @@
 import { ArrowDownRight, ArrowUpRight, Calendar } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
+import type { ReactNode } from 'react'
 
 interface KpiCardProps {
   title: string
   icon: LucideIcon
-  value: string | null // Ya formateado (ej: "$ 1.250.000"); null = sin datos
+  value: ReactNode // Texto ya formateado o un <RollingNumber> (ej: "$ 1.250.000"); null = sin datos
   trend?: number | null // Variación en % frente al periodo anterior
   period?: string // Ej: "Este mes"
 }
 
 // Tarjeta de indicador. Mientras no haya datos muestra un espacio en blanco.
 function KpiCard({ title, icon: Icon, value, trend = null, period }: KpiCardProps) {
-  const hasValue = value !== null
+  const hasValue = value !== null && value !== undefined
   const isUp = trend !== null && trend >= 0
 
   return (

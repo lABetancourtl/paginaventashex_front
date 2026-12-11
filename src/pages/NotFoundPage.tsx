@@ -1,9 +1,11 @@
 import { Link } from 'react-router'
+import Seo from '../components/Seo'
 
 function NotFoundPage() {
   return (
     <section>
-      <h2>Página no encontrada</h2>
+      <Seo title="Página no encontrada" noindex />
+      <h1>Página no encontrada</h1>
       <p>La dirección que buscas no existe.</p>
       <Link to="/">Volver al inicio</Link>
     </section>

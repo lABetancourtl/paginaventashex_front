@@ -1,3 +1,5 @@
+import { useId } from 'react'
+import { m } from 'motion/react'
 import type { LucideIcon } from 'lucide-react'
 
 export interface AdminTab<T extends string> {
@@ -16,6 +18,8 @@ interface AdminTabsProps<T extends string> {
 
 // Selector segmentado (ej: Todos · Activos · Inactivos)
 function AdminTabs<T extends string>({ label, tabs, value, onChange }: AdminTabsProps<T>) {
+  // Id propio: si hay dos grupos de pestañas en la página, cada fondo se mueve solo en el suyo
+  const indicatorId = useId()
   return (
     <div
       role="radiogroup"
@@ -31,12 +35,19 @@ function AdminTabs<T extends string>({ label, tabs, value, onChange }: AdminTabs
             role="radio"
             aria-checked={isActive}
             onClick={() => onChange(tabValue)}
-            className={`inline-flex shrink-0 items-center gap-1.5 rounded-md px-3 py-1.5 text-[13px] font-medium transition-colors ${
-              isActive
-                ? 'bg-admin-accent/10 text-admin-accent ring-1 ring-admin-accent/25'
-                : 'text-admin-muted hover:bg-admin-bg hover:text-admin-text'
+            className={`relative isolate inline-flex shrink-0 items-center gap-1.5 rounded-md px-3 py-1.5 text-[13px] font-medium transition-colors ${
+              isActive ? 'text-admin-accent' : 'text-admin-muted hover:bg-admin-bg hover:text-admin-text'
             }`}
           >
+            {/* Fondo de la pestaña activa: al cambiar, se desliza hasta la nueva */}
+            {isActive && (
+              <m.span
+                layoutId={indicatorId}
+                aria-hidden="true"
+                className="absolute inset-0 -z-10 rounded-md bg-admin-accent/10 ring-1 ring-admin-accent/25"
+                transition={{ type: 'spring', stiffness: 500, damping: 38 }}
+              />
+            )}
             {Icon && <Icon size={14} strokeWidth={1.75} aria-hidden="true" />}
             {tabLabel}
             {count !== undefined && (

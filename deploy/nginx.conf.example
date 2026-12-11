@@ -1,0 +1,76 @@
+# Ejemplo de configuración de nginx para producción (ajustar dominio, rutas y puertos).
+#
+# - Sirve la tienda (carpeta dist/ del front).
+# - /api y /umami van al backend y a Umami, como el proxy de vite.config.ts en desarrollo.
+# - SEO: inicio, categorías y productos piden el HTML al backend (/seo/...), que devuelve
+#   el mismo index.html con título, descripción y vista previa (Open Graph) ya puestos,
+#   para los robots que no ejecutan JavaScript (WhatsApp, Facebook, buscadores con IA).
+#   Si el backend falla, se sirve el index.html normal: la tienda nunca se cae por el SEO.
+
+upstream tisoro_api {
+    server 127.0.0.1:5003;
+}
+
+server {
+    listen 80;
+    server_name tisoro.com;            # CAMBIAR: dominio real (y configurar HTTPS)
+
+    root /var/www/tisoro/dist;         # CAMBIAR: carpeta del build del front
+    index index.html;
+
+    # ─── API y estadísticas ───────────────────────────────────
+    location /api/ {
+        proxy_pass http://tisoro_api;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+
+    location /umami/ {
+        proxy_pass http://127.0.0.1:3000/;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    }
+
+    # ─── SEO: robots.txt y sitemap los arma el backend ────────
+    location = /robots.txt  { proxy_pass http://tisoro_api/robots.txt; }
+    location = /sitemap.xml { proxy_pass http://tisoro_api/sitemap.xml; }
+
+    # ─── SEO: páginas públicas con etiquetas desde el backend ─
+    location = / {
+        proxy_pass http://tisoro_api/seo/inicio;
+        proxy_intercept_errors on;
+        error_page 500 502 503 504 = @spa;
+    }
+
+    location /producto/ {
+        # /producto/12 → /seo/producto/12 ($uri no incluye el ?query)
+        rewrite ^/producto/(.*)$ /seo/producto/$1 break;
+        proxy_pass http://tisoro_api;
+        # 404 se respeta (producto inexistente, con noindex); solo los fallos caen a la SPA
+        proxy_intercept_errors on;
+        error_page 500 502 503 504 = @spa;
+    }
+
+    location /categoria/ {
+        rewrite ^/categoria/(.*)$ /seo/categoria/$1 break;
+        proxy_pass http://tisoro_api;
+        proxy_intercept_errors on;
+        error_page 500 502 503 504 = @spa;
+    }
+
+    # ─── Archivos del build (JS, CSS, imágenes): cache larga ──
+    location /assets/ {
+        expires 1y;
+        add_header Cache-Control "public, immutable";
+    }
+
+    # ─── El resto de rutas: la SPA de siempre ─────────────────
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+
+    location @spa {
+        rewrite ^ /index.html break;
+    }
+}

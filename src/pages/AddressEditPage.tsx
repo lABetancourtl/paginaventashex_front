@@ -11,6 +11,7 @@ import {
 } from '../features/addresses/hooks/useAddressMutations'
 import { toAddressFormValues } from '../features/addresses/addressForm'
 import type { AddressRequest } from '../features/addresses/types'
+import { AccountFormSkeleton } from '../features/account/components/AccountSkeletons'
 
 function AddressEditPage() {
   const { id } = useParams()
@@ -33,7 +34,7 @@ function AddressEditPage() {
   )
 
   if (isPending) {
-    return <p className="text-ink-muted">Cargando la dirección...</p>
+    return <AccountFormSkeleton fields={6} label="Cargando la dirección" />
   }
 
   if (error) {

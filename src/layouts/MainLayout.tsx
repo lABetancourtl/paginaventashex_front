@@ -18,7 +18,6 @@ import { categoryPath } from '../features/catalog/catalogNav'
 import type { RouteHandle } from '../routes/routeHandle'
 import Footer from './Footer'
 import BrandLogo from './BrandLogo'
-import PageLoader from './PageLoader'
 import FooterDeepSea from './FooterDeepSea'
 
 function MainLayout() {
@@ -141,7 +140,6 @@ function MainLayout() {
       <ScrollRestoration />
       <LoginModal />
       <CartDrawer />
-      <PageLoader />
     </div>
   )
 }

@@ -5,6 +5,7 @@ import { useUpdateProfile } from '../features/profile/hooks/useUpdateProfile'
 import { toFormValues } from '../features/profile/profileForm'
 import ProfileForm from '../features/profile/components/ProfileForm'
 import type { UpdateProfileRequest } from '../features/profile/types'
+import { AccountFormSkeleton } from '../features/account/components/AccountSkeletons'
 
 function ProfileEditPage() {
   const navigate = useNavigate()
@@ -18,7 +19,7 @@ function ProfileEditPage() {
   }
 
   if (isPending) {
-    return <p className="text-ink-muted">Cargando tu perfil...</p>
+    return <AccountFormSkeleton label="Cargando tu perfil" />
   }
 
   if (error) {

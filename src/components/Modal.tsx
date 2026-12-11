@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react'
 import type { MouseEvent, ReactNode } from 'react'
 import { X } from 'lucide-react'
 
-type ModalSize = 'default' | 'small' | 'fullscreen'
+type ModalSize = 'default' | 'small' | 'fullscreen' | 'drawer'
 
 interface ModalProps {
   isOpen: boolean
@@ -29,6 +29,23 @@ const dialogSizeClasses: Record<ModalSize, string> = {
   ].join(' '),
   // Siempre pantalla completa
   fullscreen: 'm-0 h-full max-h-none w-full max-w-none bg-canvas',
+  // Panel lateral desde la izquierda: deja a la derecha una franja con la página a la vista.
+  // Entra y sale deslizándose (transition-discrete anima también la apertura y el cierre del <dialog>)
+  drawer: [
+    'm-0 mr-auto h-full max-h-none w-[min(85%,22rem)] max-w-none rounded-r-2xl bg-canvas shadow-[8px_0_30px_rgb(0_0_0/0.12)]',
+    '-translate-x-full open:translate-x-0 starting:open:-translate-x-full',
+    'transition-[translate,overlay,display] transition-discrete duration-300 ease-[cubic-bezier(0.2,0.8,0.2,1)]',
+    'motion-reduce:transition-none',
+  ].join(' '),
+}
+
+// Fondo detrás del diálogo: difuminado en los centrados; en el panel lateral solo se oscurece
+// un poco, para que la página se siga viendo en la franja de la derecha
+const backdropClasses: Record<ModalSize, string> = {
+  default: 'backdrop:bg-surface/40 backdrop:backdrop-blur-md',
+  small: 'backdrop:bg-surface/40 backdrop:backdrop-blur-md',
+  fullscreen: 'backdrop:bg-surface/40 backdrop:backdrop-blur-md',
+  drawer: 'backdrop:bg-[rgb(20_20_18/0.42)]',
 }
 
 // Estructura interna: barra fija arriba y contenido con scroll debajo
@@ -36,12 +53,14 @@ const layoutClasses: Record<ModalSize, string> = {
   default: 'flex h-full flex-col md:block md:h-auto',
   small: '',
   fullscreen: 'flex h-full flex-col',
+  drawer: 'flex h-full flex-col',
 }
 
 const contentSizeClasses: Record<ModalSize, string> = {
   default: 'relative flex-1 overflow-y-auto px-6 pb-[calc(2.5rem+env(safe-area-inset-bottom))] pt-3 md:px-10 md:pb-10',
   small: 'relative px-6 pb-6 pt-3',
   fullscreen: 'relative flex-1 overflow-y-auto pb-[env(safe-area-inset-bottom)]',
+  drawer: 'relative flex-1 overflow-y-auto overscroll-contain pb-[env(safe-area-inset-bottom)]',
 }
 
 function Modal({
@@ -91,7 +110,7 @@ function Modal({
       aria-label={ariaLabel}
       className={[
         'p-0 text-ink',
-        'backdrop:bg-surface/40 backdrop:backdrop-blur-md',
+        backdropClasses[size],
         dialogSizeClasses[size],
         className,
       ].join(' ')}
