@@ -25,8 +25,8 @@ function ProductPrice({ price, finalPrice, discountPercent, size = 'sm' }: Produ
           {formatCOP(price)}
         </span>
       )}
-      {/* Detalle: precio final en negro y negrita · Tarjetas: verde si hay descuento */}
-      <span className={size === 'lg' ? 'font-bold text-ink' : hasDiscount ? 'font-bold text-sale-ink' : undefined}>
+      {/* Detalle: precio final en negro y negrita · Tarjetas: verde apagado si hay descuento */}
+      <span className={size === 'lg' ? 'font-bold text-ink' : hasDiscount ? 'font-bold text-sale-price' : undefined}>
         {hasDiscount && <span className="sr-only">ahora </span>}
         {formatCOP(finalPrice)}
       </span>

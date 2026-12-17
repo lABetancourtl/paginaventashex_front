@@ -17,6 +17,10 @@
   --color-footer: color-mix(in oklab, var(--color-header) 75%, black);
   --color-sale: #b5d334;
   --color-sale-ink: #008000;
+  /* Verde apagado para el precio final con descuento en las tarjetas */
+  --color-sale-price: #28965a;
+  /* Gris cálido muy suave: encabezado y pie de la bolsa (los productos van en blanco) */
+  --color-cart-chrome: #f4f4f1;
   /* Estilo "infantil suave": cajas y bordes cálidos (detalle de producto) */
   --color-surface-soft: #f3ede3;
   --color-line-soft: #ddd3c3;
@@ -241,6 +245,13 @@ html[data-home-intro] [data-site-header] .brand-logo {
     scrollbar-gutter: stable;
     /* Al desplazarse hacia un elemento, deja espacio para el header fijo */
     scroll-padding-top: calc(3rem + env(safe-area-inset-top));
+  }
+
+  /* Con un panel abierto (bolsa, menú, diálogos) Headless UI bloquea el scroll con
+     overflow: hidden y compensa el ancho de la barra con padding-right. Ahí el espacio
+     reservado sobra: sin quitarlo queda una franja vacía a la derecha del panel */
+  html[style*="overflow: hidden"] {
+    scrollbar-gutter: auto;
   }
 
   body {

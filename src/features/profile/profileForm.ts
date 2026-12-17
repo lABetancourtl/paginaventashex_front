@@ -1,9 +1,11 @@
-import type { Genero, Profile, UpdateProfileRequest } from './types'
+import type { Genero, Profile, TipoDocumento, UpdateProfileRequest } from './types'
+import { validateDocumento } from './documento'
 
 // ─── Modelo del formulario: todo es texto ────────────────────
 export interface ProfileFormValues {
   nombre: string
   apellido: string
+  tipoDocumento: TipoDocumento | '' // '' significa "sin seleccionar"
   documento: string
   genero: Genero | '' // '' significa "sin seleccionar"
   fechaNacimiento: string
@@ -26,6 +28,8 @@ export function toFormValues(profile: Profile): ProfileFormValues {
   return {
     nombre: profile.nombre ?? '',
     apellido: profile.apellido ?? '',
+    // Antes solo se pedía cédula: un documento sin tipo guardado es una CC
+    tipoDocumento: profile.tipoDocumento ?? (profile.documento ? 'CC' : ''),
     documento: profile.documento ?? '',
     genero: profile.genero ?? '',
     fechaNacimiento: profile.fechaNacimiento ?? '',
@@ -43,6 +47,7 @@ export function toUpdateRequest(values: ProfileFormValues): UpdateProfileRequest
   return {
     nombre: emptyToNull(values.nombre),
     apellido: emptyToNull(values.apellido),
+    tipoDocumento: values.tipoDocumento === '' ? null : values.tipoDocumento,
     documento: emptyToNull(values.documento),
     genero: values.genero === '' ? null : values.genero,
     fechaNacimiento: emptyToNull(values.fechaNacimiento),
@@ -51,8 +56,6 @@ export function toUpdateRequest(values: ProfileFormValues): UpdateProfileRequest
 }
 
 // ─── Validación ──────────────────────────────────────────────
-const ONLY_DIGITS = /^\d+$/
-
 export function validateProfileForm(values: ProfileFormValues): ProfileFormErrors {
   const errors: ProfileFormErrors = {}
 
@@ -64,13 +67,11 @@ export function validateProfileForm(values: ProfileFormValues): ProfileFormError
     errors.apellido = 'El apellido es obligatorio.'
   }
 
-  const documento = values.documento.trim()
-  if (documento === '') {
-    errors.documento = 'La cédula es obligatoria.'
-  } else if (!ONLY_DIGITS.test(documento)) {
-    errors.documento = 'La cédula solo debe contener números.'
-  } else if (documento.length < 6 || documento.length > 10) {
-    errors.documento = 'La cédula debe tener entre 6 y 10 dígitos.'
+  if (values.tipoDocumento === '') {
+    errors.tipoDocumento = 'Elige el tipo de documento.'
+  } else {
+    const documentoError = validateDocumento(values.tipoDocumento, values.documento)
+    if (documentoError) errors.documento = documentoError
   }
 
   const telefono = values.telefono.trim()

@@ -6,6 +6,8 @@ import HomePage from '../pages/HomePage'
 import ProfilePage from '../pages/ProfilePage'
 import ProfileEditPage from '../pages/ProfileEditPage'
 import AddressesPage from '../pages/AddressesPage'
+import OrdersPage from '../pages/OrdersPage'
+import OrderDetailPage from '../pages/OrderDetailPage'
 import AuthenticationPage from '../pages/AuthenticationPage'
 import NotFoundPage from '../pages/NotFoundPage'
 import AddressCreatePage from '../pages/AddressCreatePage'
@@ -14,6 +16,9 @@ import AccountHomePage from '../pages/AccountHomePage'
 import CategoryPage from '../pages/CategoryPage'
 import ProductDetailPage from '../pages/ProductDetailPage'
 import ContentPage from '../pages/ContentPage'
+import CheckoutLayout from '../layouts/CheckoutLayout'
+import CheckoutPage from '../pages/CheckoutPage'
+import CheckoutResultPage from '../pages/CheckoutResultPage'
 import { lazy, Suspense } from 'react'
 
 // ─── Panel de administración: se descarga solo al entrar a /admin ───
@@ -65,6 +70,8 @@ export const router = createBrowserRouter([
               { index: true, element: <AccountHomePage /> },
               { path: 'perfil', element: <ProfilePage /> },
               { path: 'perfil/editar', element: <ProfileEditPage /> },
+              { path: 'pedidos', element: <OrdersPage /> },
+              { path: 'pedidos/:id', element: <OrderDetailPage /> },
               { path: 'direcciones', element: <AddressesPage /> },
               { path: 'direcciones/nueva', element: <AddressCreatePage /> },
               { path: 'direcciones/:id/editar', element: <AddressEditPage /> },
@@ -78,6 +85,16 @@ export const router = createBrowserRouter([
     ],
   },
   
+  // ─── Finalizar compra: layout propio, sin menú (con sesión o como invitado) ───
+  {
+    path: '/checkout',
+    element: <CheckoutLayout />,
+    children: [
+      { index: true, element: <CheckoutPage /> },
+      { path: 'resultado', element: <CheckoutResultPage /> },
+    ],
+  },
+
   // ─── Panel de administración: fuera del layout de la tienda ───
   {
     path: '/admin',
