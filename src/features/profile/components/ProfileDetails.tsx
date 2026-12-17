@@ -39,7 +39,10 @@ function ProfileDetails({ profile }: ProfileDetailsProps) {
       <DetailItem label="Nombre" value={showValue(profile.nombre)} />
       <DetailItem label="Apellido" value={showValue(profile.apellido)} />
       <DetailItem label="Email" value={profile.email} wide />
-      <DetailItem label="Documento" value={showValue(profile.documento)} />
+      <DetailItem
+        label="Documento"
+        value={showValue(profile.documento && profile.tipoDocumento ? `${profile.tipoDocumento} ${profile.documento}` : profile.documento)}
+      />
       <DetailItem
         label="Género"
         value={profile.genero ? GENERO_LABELS[profile.genero] : EMPTY}

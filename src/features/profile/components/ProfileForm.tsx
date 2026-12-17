@@ -5,7 +5,9 @@ import { inputClass, primaryButtonClass, readOnlyInputClass } from '../../../com
 import { GENERO_LABELS, GENERO_VALUES } from '../genero'
 import { toUpdateRequest, todayAsDateOnly, validateProfileForm } from '../profileForm'
 import type { ProfileFormErrors, ProfileFormValues } from '../profileForm'
-import type { UpdateProfileRequest } from '../types'
+import { TIPO_DOCUMENTO_LABELS } from '../types'
+import type { TipoDocumento, UpdateProfileRequest } from '../types'
+import { DOCUMENTO_RULES, sanitizeDocumento } from '../documento'
 
 interface ProfileFormProps {
   initialValues: ProfileFormValues
@@ -15,7 +17,7 @@ interface ProfileFormProps {
   onSubmit: (request: UpdateProfileRequest) => void
 }
 
-const NUMERIC_FIELDS: (keyof ProfileFormValues)[] = ['documento', 'telefono']
+const TIPOS = Object.entries(TIPO_DOCUMENTO_LABELS) as [TipoDocumento, string][]
 
 function ProfileForm({ initialValues, email, isSaving, serverError, onSubmit }: ProfileFormProps) {
   const [values, setValues] = useState<ProfileFormValues>(initialValues)
@@ -24,10 +26,13 @@ function ProfileForm({ initialValues, email, isSaving, serverError, onSubmit }: 
 
   const handleChange = (e: ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     const { name, value } = e.target
-    const isNumeric = NUMERIC_FIELDS.includes(name as keyof ProfileFormValues)
-    const cleanValue = isNumeric ? value.replace(/\D/g, '') : value
+    const cleanValue = name === 'telefono' ? value.replace(/\D/g, '') : value
 
-    const nextValues = { ...values, [name]: cleanValue } as ProfileFormValues
+    let nextValues = { ...values, [name]: cleanValue } as ProfileFormValues
+    // El número del documento admite solo lo que admita su tipo (también al cambiar de tipo)
+    if (name === 'documento' || name === 'tipoDocumento') {
+      nextValues = { ...nextValues, documento: sanitizeDocumento(nextValues.tipoDocumento, nextValues.documento) }
+    }
     setValues(nextValues)
 
     if (submitted) {
@@ -46,6 +51,8 @@ function ProfileForm({ initialValues, email, isSaving, serverError, onSubmit }: 
 
     onSubmit(toUpdateRequest(values))
   }
+
+  const rule = values.tipoDocumento === '' ? null : DOCUMENTO_RULES[values.tipoDocumento]
 
   const ariaFor = (field: keyof ProfileFormValues) => ({
     'aria-invalid': errors[field] ? true : undefined,
@@ -101,19 +108,45 @@ function ProfileForm({ initialValues, email, isSaving, serverError, onSubmit }: 
         />
       </FormField>
 
-      <FormField id="documento" label="Cédula de ciudadanía" required error={errors.documento}>
+      <FormField id="tipoDocumento" label="Tipo de documento" required error={errors.tipoDocumento}>
+        <select
+          id="tipoDocumento"
+          name="tipoDocumento"
+          value={values.tipoDocumento}
+          onChange={handleChange}
+          aria-required="true"
+          disabled={isSaving}
+          className={inputClass}
+          {...ariaFor('tipoDocumento')}
+        >
+          <option value="" disabled hidden>
+            Selecciona una opción
+          </option>
+          {TIPOS.map(([tipo, label]) => (
+            <option key={tipo} value={tipo}>
+              {label}
+            </option>
+          ))}
+        </select>
+      </FormField>
+
+      <FormField id="documento" label="Número de documento" required error={errors.documento} hint={rule?.hint}>
         <input
           id="documento"
           name="documento"
           type="text"
-          inputMode="numeric"
+          inputMode={rule && !rule.allowsLetters ? 'numeric' : 'text'}
+          autoCapitalize="characters"
           value={values.documento}
           onChange={handleChange}
-          maxLength={10}
+          maxLength={rule?.maxLength ?? 20}
+          placeholder={rule ? `Ej.: ${rule.placeholder}` : 'Elige primero el tipo'}
           aria-required="true"
           disabled={isSaving}
           className={inputClass}
           {...ariaFor('documento')}
+          // Sin error, se lee la ayuda del formato
+          aria-describedby={errors.documento ? 'documento-error' : rule ? 'documento-hint' : undefined}
         />
       </FormField>
 
@@ -171,7 +204,7 @@ function ProfileForm({ initialValues, email, isSaving, serverError, onSubmit }: 
       </FormField>
 
       {/* El botón queda en la columna derecha, alineado abajo como en el diseño */}
-      <div className="flex flex-col justify-end gap-3">
+      <div className="flex flex-col justify-end gap-3 sm:col-start-2">
         {serverError && (
           <p role="alert" className="text-sm text-danger">
             {serverError}

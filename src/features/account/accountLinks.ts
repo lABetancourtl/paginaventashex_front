@@ -1,4 +1,4 @@
-import { Flag, LayoutDashboard, Lock, User } from 'lucide-react'
+import { Flag, LayoutDashboard, Lock, Package, User } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import type { Rol } from '../auth/types'
 
@@ -10,6 +10,7 @@ interface AccountLink {
 
 const baseLinks: AccountLink[] = [
   { to: '/cuenta/perfil', label: 'Perfil', icon: User },
+  { to: '/cuenta/pedidos', label: 'Pedidos', icon: Package },
   { to: '/cuenta/direcciones', label: 'Direcciones', icon: Flag },
   { to: '/cuenta/autenticacion', label: 'Autenticación', icon: Lock },
 ]

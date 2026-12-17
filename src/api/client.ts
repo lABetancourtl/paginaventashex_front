@@ -91,9 +91,9 @@ http.interceptors.request.use((config) => {
 
   if (session) {
     config.headers.Authorization = `Bearer ${session.token}`
-  } else if (isCartUrl(config.url)) {
-    // Invitado: el carrito se identifica con su token. Con sesión no se envía
-    // (salvo en /cart/merge, que lo pone explícitamente)
+  } else if (usesCartToken(config.url)) {
+    // Invitado: el carrito se identifica con su token (también al finalizar la compra).
+    // Con sesión no se envía (salvo en /cart/merge, que lo pone explícitamente)
     const cartToken = loadCartToken()
     if (cartToken) config.headers['X-Cart-Token'] = cartToken
   }
@@ -101,8 +101,8 @@ http.interceptors.request.use((config) => {
   return config
 })
 
-function isCartUrl(url: string | undefined): boolean {
-  return url === '/cart' || url?.startsWith('/cart/') === true
+function usesCartToken(url: string | undefined): boolean {
+  return url === '/cart' || url?.startsWith('/cart/') === true || url === '/checkout'
 }
 
 // ─── Interceptor de respuesta (MODIFICADO) ───────────────────

@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from 'react'
-import { Link } from 'react-router'
+import { useState } from 'react'
+import { Link, useNavigate } from 'react-router'
 import { Dialog, DialogBackdrop, DialogPanel, DialogTitle } from '@headlessui/react'
 import { ImageOff, Minus, Plus, ShoppingBag, Trash2, X } from 'lucide-react'
 import { useAuth } from '../../auth/hooks/useAuth'
@@ -7,13 +7,14 @@ import { useCartUi } from '../context/CartUiContext'
 import { useCart, useClearCart, useRemoveCartItem, useUpdateCartItem } from '../hooks/useCart'
 import { MAX_ITEM_QUANTITY } from '../types'
 import type { CartItem } from '../types'
-import ProductPrice from '../../catalog/components/ProductPrice'
 import ConfirmDialog from '../../../components/ConfirmDialog'
 import { primaryButtonClass } from '../../../components/formStyles'
 import { cloudinaryUrl } from '../../../utils/cloudinary'
+import { formatCOP } from '../../../utils/formatters'
 import { AnimatePresence, m } from 'motion/react'
 import RollingNumber from '../../../components/RollingNumber'
 import FreeShippingBar from './FreeShippingBar'
+import { TAP_PRESS, TAP_TRANSITION } from '../../../components/motion/tap'
 
 const stepButtonClass =
   'flex size-8 items-center justify-center text-ink transition-colors hover:bg-line/40 disabled:cursor-not-allowed disabled:opacity-35'
@@ -31,6 +32,7 @@ interface CartLineProps {
 function CartLine({ item, error, isBusy, onQuantity, onRemove, onNavigate }: CartLineProps) {
   const variant = [item.colorName, item.sizeName].filter(Boolean).join(' · ')
   const productHref = `/producto/${item.productId}`
+  const hasDiscount = item.discountPercent !== null && item.discountPercent > 0
 
   return (
     // Al quitarla de la bolsa, la línea se desvanece y se cierra el hueco (no salta de golpe)
@@ -86,16 +88,14 @@ function CartLine({ item, error, isBusy, onQuantity, onRemove, onNavigate }: Car
           </button>
         </div>
 
-        <ProductPrice price={item.productPrice} finalPrice={item.finalPrice} discountPercent={item.discountPercent} />
-
         <div className="mt-auto flex items-center justify-between gap-2">
-          <div className="flex items-center rounded-full border border-line" role="group" aria-label="Cantidad">
+          <div className="-ml-1.5 flex items-center" role="group" aria-label="Cantidad">
             <button
               type="button"
               onClick={() => onQuantity(item.quantity - 1)}
               disabled={isBusy || item.quantity <= 1}
               aria-label="Quitar una unidad"
-              className={`${stepButtonClass} rounded-l-full`}
+              className={`${stepButtonClass} rounded-full`}
             >
               <Minus size={14} strokeWidth={1.75} aria-hidden="true" />
             </button>
@@ -107,14 +107,23 @@ function CartLine({ item, error, isBusy, onQuantity, onRemove, onNavigate }: Car
               onClick={() => onQuantity(item.quantity + 1)}
               disabled={isBusy || item.quantity >= MAX_ITEM_QUANTITY}
               aria-label="Agregar una unidad"
-              className={`${stepButtonClass} rounded-r-full`}
+              className={`${stepButtonClass} rounded-full`}
             >
               <Plus size={14} strokeWidth={1.75} aria-hidden="true" />
             </button>
           </div>
-          <span className={`text-sm font-bold tabular-nums transition-opacity ${isBusy ? 'opacity-50' : ''}`}>
-            <RollingNumber value={item.subtotal} currency />
-          </span>
+          <div className={`flex flex-col items-end tabular-nums transition-opacity ${isBusy ? 'opacity-50' : ''}`}>
+            {hasDiscount && (
+              <span className="text-xs text-ink-muted line-through">
+                <span className="sr-only">Antes </span>
+                {formatCOP(item.productPrice * item.quantity)}
+              </span>
+            )}
+            <span className="text-sm font-bold">
+              {hasDiscount && <span className="sr-only">ahora </span>}
+              <RollingNumber value={item.subtotal} currency />
+            </span>
+          </div>
         </div>
 
         {error && (
@@ -129,8 +138,8 @@ function CartLine({ item, error, isBusy, onQuantity, onRemove, onNavigate }: Car
 
 // ─── El panel ───────────────────────────────────────────────
 function CartDrawer() {
-  const { isOpen, open, close } = useCartUi()
-  const { isAuthenticated, isLoginOpen, openLogin } = useAuth()
+  const { isOpen, close } = useCartUi()
+  const { isAuthenticated } = useAuth()
   const cart = useCart()
   const updateItem = useUpdateCartItem()
   const removeItem = useRemoveCartItem()
@@ -188,29 +197,11 @@ function CartDrawer() {
   const items = cart.data?.items ?? []
   const count = items.reduce((sum, item) => sum + item.quantity, 0)
 
-  // El checkout exige sesión: el invitado inicia sesión (su bolsa se fusiona con la
-  // de su cuenta) y al entrar se le vuelve a abrir la bolsa para continuar
-  const resumeAfterLoginRef = useRef(false)
-
-  useEffect(() => {
-    if (!resumeAfterLoginRef.current) return
-    if (isAuthenticated) {
-      resumeAfterLoginRef.current = false
-      open()
-    } else if (!isLoginOpen) {
-      resumeAfterLoginRef.current = false // Cerró el login sin entrar
-    }
-    // open cambia en cada render; solo importa reaccionar al login
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isAuthenticated, isLoginOpen])
-
+  // Con sesión o como invitado: la página de checkout pide lo que falte
+  const navigate = useNavigate()
   const startCheckout = () => {
-    if (!isAuthenticated) {
-      close()
-      resumeAfterLoginRef.current = true
-      openLogin()
-    }
-    // Con sesión: el checkout (POST /api/orders) se conectará cuando construyamos esa pantalla
+    close()
+    navigate('/checkout')
   }
 
   let content
@@ -252,7 +243,7 @@ function CartDrawer() {
     content = (
       <>
         {/* Fija arriba de la lista: es lo primero que ve el cliente y no se va al desplazar */}
-        <FreeShippingBar total={cart.data.total} className="shrink-0 border-b border-line px-5 py-3" />
+        <FreeShippingBar total={cart.data.total} className="shrink-0 border-b border-line bg-cart-chrome px-5 pb-3 pt-0.5" />
         <ul className="min-h-0 flex-1 divide-y divide-line overflow-y-auto px-5">
           {/* initial={false}: al abrir la bolsa las líneas ya están; solo se anima la salida */}
           <AnimatePresence initial={false}>
@@ -270,7 +261,7 @@ function CartDrawer() {
           </AnimatePresence>
         </ul>
 
-        <div className="shrink-0 space-y-3 border-t border-line px-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] pt-4">
+        <div className="shrink-0 space-y-3 border-t border-line bg-cart-chrome px-5 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-4">
           <div className="flex items-baseline justify-between">
             <span className="text-sm font-bold uppercase tracking-wide">Total</span>
             <span
@@ -279,21 +270,24 @@ function CartDrawer() {
               <RollingNumber value={cart.data.total} currency />
             </span>
           </div>
-          <p className="text-xs text-ink-muted">
-            {isAuthenticated
-              ? 'El envío se calcula al finalizar la compra.'
-              : 'Inicia sesión para finalizar la compra. Tu bolsa se guarda en tu cuenta.'}
-          </p>
-          <button type="button" onClick={startCheckout} disabled={isAuthenticated} className={primaryButtonClass}>
+          {isAuthenticated && <p className="text-xs text-ink-muted">El envío se calcula al finalizar la compra.</p>}
+          {/* Mismo estilo que "Agregar a la bolsa" del detalle del producto */}
+          <m.button
+            type="button"
+            onClick={startCheckout}
+            whileTap={TAP_PRESS}
+            transition={TAP_TRANSITION}
+            className="h-[3.125rem] w-full rounded-lg bg-footer px-6 text-xs font-bold uppercase tracking-[0.08em] text-white hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
+          >
             Finalizar compra
-          </button>
+          </m.button>
           <button
             type="button"
             onClick={() => {
               clear.reset()
               setConfirmClear(true)
             }}
-            className="w-full py-1 text-xs font-medium text-ink-muted underline underline-offset-4 hover:text-ink"
+            className="-mt-1.5 w-full text-[0.6875rem] font-medium text-ink-muted underline underline-offset-2 hover:text-ink"
           >
             Vaciar bolsa
           </button>
@@ -314,10 +308,10 @@ function CartDrawer() {
             transition
             className="flex h-full w-full max-w-md flex-col bg-canvas text-ink shadow-2xl will-change-transform transition-transform duration-[380ms] ease-[cubic-bezier(0.32,0.72,0,1)] data-closed:translate-x-full data-leave:duration-[240ms] data-leave:ease-[cubic-bezier(0.4,0,1,1)] motion-reduce:transition-none"
           >
-            <div className="flex h-14 shrink-0 items-center gap-2 border-b border-line pl-5 pr-2 pt-[env(safe-area-inset-top)]">
+            <div className="flex h-14 shrink-0 items-center gap-2 bg-cart-chrome pl-5 pr-2 pt-[env(safe-area-inset-top)]">
               <DialogTitle className="flex-1 text-sm font-extrabold uppercase tracking-wider">
-                Tu bolsa
-                {count > 0 && <span className="ml-1.5 font-semibold text-ink-muted">({count})</span>}
+                Tu bolsa de compra
+                {count > 0 && <span className="ml-1.5 text-xs font-semibold normal-case tracking-normal text-ink-muted">({count} {count === 1 ? 'unidad' : 'unidades'})</span>}
               </DialogTitle>
               <button
                 type="button"
